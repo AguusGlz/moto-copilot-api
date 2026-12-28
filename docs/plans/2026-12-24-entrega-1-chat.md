@@ -60,13 +60,13 @@ Casos que el diseño no detalla. Cada uno tiene su test en la tarea indicada.
 
 **Archivos:** `README.md`, `.gitignore`, `docs/design/**`, `docs/plans/**`, `docs/adr/0001-dos-repos.md`, `0002-dominios.md`, `0003-orquestacion-propia.md`.
 
-- [ ] Crear los dos repos con GitHub CLI por HTTPS y configurar la identidad local. Comprobar con `git config --show-origin user.email` que sale de `.git/config`.
-- [ ] En cada repo, crear `master` con un commit mínimo (`README.md` y `.gitignore`), subirla, y crear `develop` desde ahí.
-- [ ] Copiar el design doc. Agregar a la tabla de endpoints `GET /v1/conversations | Listar conversaciones | 200`: la barra lateral lo necesita y el diseño no lo tenía.
-- [ ] Escribir los tres ADR: contexto, decisión, alternativas y consecuencias, una página como máximo. El contenido sale de 05-tecnologias y 03-backend.
-- [ ] README: qué es, estado, captura del prototipo, enlaces al diseño y al repo web, y la aclaración de que las motos ficticias son ficticias.
-- [ ] Verificar que ningún archivo contenga nombres de registros internos.
-- [ ] Commit `docs: add design doc and decision records`, push y PR a `develop`.
+- [x] Crear los dos repos con GitHub CLI por HTTPS y configurar la identidad local. Comprobar con `git config --show-origin user.email` que sale de `.git/config`.
+- [x] En cada repo, crear `master` con un commit mínimo (`README.md` y `.gitignore`), subirla, y crear `develop` desde ahí.
+- [x] Copiar el design doc. Agregar a la tabla de endpoints `GET /v1/conversations | Listar conversaciones | 200`: la barra lateral lo necesita y el diseño no lo tenía.
+- [x] Escribir los tres ADR: contexto, decisión, alternativas y consecuencias, una página como máximo. El contenido sale de 05-tecnologias y 03-backend.
+- [x] README: qué es, estado, captura del prototipo, enlaces al diseño y al repo web, y la aclaración de que las motos ficticias son ficticias.
+- [x] Verificar que ningún archivo contenga nombres de registros internos.
+- [x] Commit `docs: add design doc and decision records`, push y PR a `develop`.
 
 ### Tarea 2: Base de la API (PR 2a)
 
@@ -79,8 +79,8 @@ Casos que el diseño no detalla. Cada uno tiene su test en la tarea indicada.
 - `get_session() -> AsyncIterator[AsyncSession]`
 - Fixtures `client` (httpx.AsyncClient) y `db_session`, contra `TEST_DATABASE_URL`
 
-- [ ] Fijar el registro público en `pyproject.toml`: `[[tool.uv.index]]` con `url = "https://pypi.org/simple"` y `default = true`.
-- [ ] Escribir los tests:
+- [x] Fijar el registro público en `pyproject.toml`: `[[tool.uv.index]]` con `url = "https://pypi.org/simple"` y `default = true`.
+- [x] Escribir los tests:
 
 ```python
 async def test_health_ok(client):
@@ -101,11 +101,11 @@ async def test_unexpected_error_hides_details(client_with_broken_route):
     assert r.json()["code"] == "INTERNAL_ERROR" and "secret" not in r.text
 ```
 
-- [ ] Correr `uv run pytest`: fallan. Implementar hasta que pasen.
-- [ ] `compose.yaml`: servicio `db` con `pgvector/pgvector:pg17` y servicio `api`. `docker compose up` deja `/health` en 200.
-- [ ] `check_public.sh`: termina con error si un archivo versionado, incluido `uv.lock`, contiene los nombres prohibidos o algo con forma de clave (`sk-ant-`).
-- [ ] CI en cada PR: `ruff check`, `ruff format --check`, `mypy src`, `pytest` con PostgreSQL como servicio, y `check_public.sh`.
-- [ ] Commits por pieza (`chore: set up project`, `feat: add problem details errors`, `ci: run checks`), push y PR.
+- [x] Correr `uv run pytest`: fallan. Implementar hasta que pasen.
+- [x] `compose.yaml`: servicio `db` con `pgvector/pgvector:pg17` y servicio `api`. `docker compose up` deja `/health` en 200.
+- [x] `check_public.sh`: termina con error si un archivo versionado contiene algo con forma de clave o un email real, o si `uv.lock` usa un registro que no sea el público. Así no hace falta escribir los nombres internos en el repo.
+- [x] CI en cada PR: `ruff check`, `ruff format --check`, `mypy src`, `pytest` con PostgreSQL como servicio, y `check_public.sh`.
+- [x] Commits por pieza (`chore: set up project`, `feat: add problem details errors`, `ci: run checks`), push y PR.
 
 ### Tarea 3: Base del front (PR 2b)
 
