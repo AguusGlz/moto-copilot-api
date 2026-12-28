@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from moto_copilot.config import Settings
+from moto_copilot.domains.chat import routes as chat_routes
 from moto_copilot.shared.db.session import create_engine
 from moto_copilot.shared.http import health
 from moto_copilot.shared.http.errors import UnexpectedErrorMiddleware, register_error_handlers
@@ -30,4 +31,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestIdMiddleware)
 
     app.include_router(health.router)
+    app.include_router(chat_routes.router)
     return app
