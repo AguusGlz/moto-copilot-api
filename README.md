@@ -10,9 +10,38 @@ El proyecto también es una muestra de AI Engineering: RAG, agentes, tools, MCP,
 
 ## Estado
 
-En diseño. Este repo tiene la documentación; el código empieza en el próximo PR.
+En desarrollo. Ya está la base de la API: configuración, errores, conexión a PostgreSQL y controles en cada PR. Lo próximo es el chat.
 
 La primera entrega es un chat que funciona de punta a punta, con historial, respuesta progresiva y rechazo de temas ajenos. Después se suman los agentes, el router y el RAG.
+
+## Cómo levantarlo
+
+Hace falta [Docker](https://docs.docker.com/get-started/get-docker/). No se necesita una clave de Claude: por defecto, la API no llama al modelo.
+
+```bash
+docker compose up --build
+```
+
+La API queda en <http://localhost:8000>. En [/health](http://localhost:8000/health) se ve si responde junto con la base, y en [/docs](http://localhost:8000/docs), sus endpoints.
+
+## Desarrollo
+
+Hace falta [uv](https://docs.astral.sh/uv/), que también instala Python 3.13.
+
+```bash
+docker compose up -d --wait db   # PostgreSQL, con una base aparte para los tests
+uv sync
+uv run pytest
+```
+
+Los controles que corren en cada PR:
+
+```bash
+uv run ruff check
+uv run ruff format --check
+uv run mypy src
+bash scripts/check_public.sh     # sin claves, emails reales ni registros internos
+```
 
 ## Documentación
 
