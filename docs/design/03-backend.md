@@ -192,6 +192,7 @@ Todos usan el mismo formato, basado en el estándar Problem Details (RFC 9457):
 | Conversación inexistente | 404 | CONVERSATION_NOT_FOUND | Ofrece crear una nueva |
 | Moto inexistente | 404 | MOTORCYCLE_NOT_FOUND | Sugiere buscar otra |
 | Ya hay una respuesta en curso | 409 | RUN_IN_PROGRESS | Pide esperar |
+| Reintento de un mensaje cuando la conversación ya siguió | 409 | MESSAGE_SUPERSEDED | Ofrece enviarlo de nuevo |
 | Demasiados mensajes | 429 | RATE_LIMITED | Cuándo reintentar |
 | Todos los modelos fallaron | 503 | LLM_UNAVAILABLE | Botón para reintentar |
 | Base no disponible | 503 | STORAGE_UNAVAILABLE | Error temporal |

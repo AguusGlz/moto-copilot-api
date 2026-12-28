@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from moto_copilot.config import Settings
 from moto_copilot.main import create_app
+from moto_copilot.shared.llm.fake import FakeLLM
 
 ROOT = Path(__file__).parent.parent
 DEFAULT_TEST_DATABASE_URL = "postgresql+asyncpg://moto:moto@127.0.0.1:5432/moto_copilot_test"
@@ -58,8 +59,13 @@ async def sessionmaker(database_url: str) -> AsyncIterator[async_sessionmaker[As
 
 
 @pytest.fixture
-def app(database_url: str, sessionmaker: async_sessionmaker[AsyncSession]) -> FastAPI:
-    return create_app(build_settings(database_url))
+def llm() -> FakeLLM:
+    return FakeLLM(["Depende ", "del ", "uso."])
+
+
+@pytest.fixture
+def app(database_url: str, sessionmaker: async_sessionmaker[AsyncSession], llm: FakeLLM) -> FastAPI:
+    return create_app(build_settings(database_url), llm)
 
 
 @pytest.fixture

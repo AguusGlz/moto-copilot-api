@@ -1,15 +1,20 @@
-from collections.abc import Sequence
+from collections.abc import AsyncGenerator, Sequence
+from contextlib import aclosing
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from moto_copilot.domains.chat.errors import ConversationNotFound
+from moto_copilot.domains.chat.errors import AgentNotAvailable, ConversationNotFound
+from moto_copilot.domains.chat.events import Event, encode
 from moto_copilot.domains.chat.models import LOCAL_USER_ID, Conversation, Message
 from moto_copilot.domains.chat.repository import ChatRepository
-from moto_copilot.domains.chat.schemas import ConversationOut, MessageOut
+from moto_copilot.domains.chat.schemas import ConversationOut, MessageOut, SendMessage
+from moto_copilot.domains.chat.service import ChatService
 from moto_copilot.shared.db.session import get_session
+from moto_copilot.shared.http.event_stream import EventStreamResponse
+from moto_copilot.shared.http.request_id import get_request_id
 
 router = APIRouter(prefix="/v1/conversations", tags=["chat"])
 
@@ -28,8 +33,19 @@ def get_repository(session: Session) -> ChatRepository:
     return ChatRepository(session)
 
 
+def get_service(request: Request) -> ChatService:
+    state = request.app.state
+    return ChatService(
+        state.sessionmaker,
+        state.llm,
+        system=state.chat_prompt,
+        request_id=get_request_id(request),
+    )
+
+
 UserId = Annotated[UUID, Depends(current_user_id)]
 Repository = Annotated[ChatRepository, Depends(get_repository, scope="function")]
+Service = Annotated[ChatService, Depends(get_service)]
 
 
 @router.post("", status_code=201, response_model=ConversationOut)
@@ -49,3 +65,28 @@ async def list_messages(
     if await repository.get_conversation(conversation_id, user_id) is None:
         raise ConversationNotFound
     return await repository.list_messages(conversation_id)
+
+
+@router.post(
+    "/{conversation_id}/messages",
+    status_code=200,
+    response_class=EventStreamResponse,
+    responses={200: {"model": Event, "description": "Un evento SSE por cada avance"}},
+)
+async def send_message(
+    conversation_id: UUID, body: SendMessage, user_id: UserId, service: Service
+) -> EventStreamResponse:
+    if body.agent != "auto":
+        raise AgentNotAvailable
+    events = encode_all(
+        service.send(conversation_id, user_id, body.client_message_id, body.content)
+    )
+    # Con el primer evento ya se sabe si el mensaje se acepta. Antes de eso, un
+    # error todavía puede responderse con su propio estado HTTP.
+    return EventStreamResponse(await anext(events), events)
+
+
+async def encode_all(events: AsyncGenerator[Event]) -> AsyncGenerator[str]:
+    async with aclosing(events):
+        async for event in events:
+            yield encode(event)

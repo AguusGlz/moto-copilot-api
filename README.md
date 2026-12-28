@@ -10,7 +10,7 @@ El proyecto también es una muestra de AI Engineering: RAG, agentes, tools, MCP,
 
 ## Estado
 
-En desarrollo. Ya está la base de la API: configuración, errores, conexión a PostgreSQL y controles en cada PR. Lo próximo es el chat.
+En desarrollo. La API ya guarda conversaciones y responde de forma progresiva, por ahora con respuestas simuladas por defecto. Lo próximo es la pantalla del chat.
 
 La primera entrega es un chat que funciona de punta a punta, con historial, respuesta progresiva y rechazo de temas ajenos. Después se suman los agentes, el router y el RAG.
 
@@ -23,6 +23,14 @@ docker compose up --build
 ```
 
 La API queda en <http://localhost:8000>. En [/health](http://localhost:8000/health) se ve si responde junto con la base, y en [/docs](http://localhost:8000/docs), sus endpoints.
+
+Para ver una respuesta llegar de a poco:
+
+```bash
+id=$(curl -s -X POST localhost:8000/v1/conversations | grep -oE '[0-9a-f-]{36}' | head -1)
+curl -N localhost:8000/v1/conversations/$id/messages -H 'Content-Type: application/json' \
+  -d '{"client_message_id": "11111111-1111-4111-8111-111111111111", "agent": "auto", "content": "Hola"}'
+```
 
 ## Desarrollo
 
@@ -40,6 +48,7 @@ Los controles que corren en cada PR:
 uv run ruff check
 uv run ruff format --check
 uv run mypy src
+uv run python scripts/export_openapi.py --check   # sin --check, lo actualiza
 bash scripts/check_public.sh     # sin claves, emails reales ni registros internos
 ```
 
