@@ -7,11 +7,13 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
+from sqlalchemy import text
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from moto_copilot.config import Settings
 from moto_copilot.main import create_app
+from moto_copilot.shared.llm.fake import FakeLLM
 
 ROOT = Path(__file__).parent.parent
 DEFAULT_TEST_DATABASE_URL = "postgresql+asyncpg://moto:moto@127.0.0.1:5432/moto_copilot_test"
@@ -47,8 +49,28 @@ async def open_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
 
 
 @pytest.fixture
-async def client(database_url: str) -> AsyncIterator[httpx.AsyncClient]:
-    async for client in open_client(create_app(build_settings(database_url))):
+async def sessionmaker(database_url: str) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Sesiones con commits reales. Cada test empieza sin conversaciones."""
+    engine = create_async_engine(database_url)
+    async with engine.begin() as connection:
+        await connection.execute(text("TRUNCATE conversations CASCADE"))
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()
+
+
+@pytest.fixture
+def llm() -> FakeLLM:
+    return FakeLLM(["Depende ", "del ", "uso."])
+
+
+@pytest.fixture
+def app(database_url: str, sessionmaker: async_sessionmaker[AsyncSession], llm: FakeLLM) -> FastAPI:
+    return create_app(build_settings(database_url), llm)
+
+
+@pytest.fixture
+async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
+    async for client in open_client(app):
         yield client
 
 

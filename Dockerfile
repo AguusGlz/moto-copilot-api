@@ -11,6 +11,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 COPY README.md alembic.ini ./
 COPY src ./src
+COPY prompts ./prompts
 RUN uv sync --frozen --no-dev
 
 RUN useradd --system --no-create-home app

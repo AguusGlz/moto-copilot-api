@@ -6,6 +6,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
 from moto_copilot.config import Settings
+
+# Alembic solo ve las tablas de los modelos importados.
+from moto_copilot.domains.chat import models as _chat_models  # noqa: F401
 from moto_copilot.shared.db.base import Base
 
 target_metadata = Base.metadata

@@ -113,10 +113,10 @@ async def test_unexpected_error_hides_details(client_with_broken_route):
 
 **Produce:** `Layout` con barra lateral y contenido; colores del prototipo como variables CSS (`--side #12373d`, `--red #d63a17`), claro y oscuro; fuente Barlow.
 
-- [ ] `.npmrc` del repo con `registry=https://registry.npmjs.org/`. Vite reenvía `/v1` y `/health` a `http://localhost:8000`.
-- [ ] Tests: `Layout` muestra "Moto Copilot" y "Nueva conversación"; en pantalla angosta, la barra se abre con el botón "Menú" y se cierra con Escape.
-- [ ] Implementar y correr `npm run lint && npm run typecheck && npm test -- --run && npm run build`.
-- [ ] CI con esos comandos más `check_public.sh`. Commits, push y PR.
+- [x] `.npmrc` del repo con `registry=https://registry.npmjs.org/`. Vite reenvía `/v1` y `/health` a `http://localhost:8000`.
+- [x] Tests: `Layout` muestra "Moto Copilot" y "Nueva conversación"; en pantalla angosta, la barra se abre con el botón "Menú" y se cierra con Escape.
+- [x] Implementar y correr `npm run lint && npm run typecheck && npm test -- --run && npm run build`.
+- [x] CI con esos comandos más `check_public.sh`. Commits, push y PR.
 
 ### Tarea 4: Conversaciones y mensajes (PR 3)
 
@@ -135,9 +135,9 @@ async def test_unexpected_error_hides_details(client_with_broken_route):
 - `ChatRepository`: `create_conversation(user_id)`, `list_conversations(user_id)`, `get_conversation(id, user_id)`, `list_messages(conversation_id)`, `last_messages(conversation_id, limit)`, `add_message(...)`, `start_run(conversation_id, model)`, `finish_run(run_id, status, usage, error_code)`
 - `current_user_id() -> UUID`, dependencia de FastAPI que hoy devuelve `LOCAL_USER_ID`
 
-- [ ] Tests por HTTP: crear devuelve 201 con título "Nueva conversación"; listar ordena por `updated_at` descendente; historial vacío devuelve `[]`; id inexistente y conversación de otro usuario devuelven 404 `CONVERSATION_NOT_FOUND`.
-- [ ] Test de repositorio: dos `start_run` simultáneos sobre la misma conversación, uno solo gana y el otro lanza `RunInProgress`.
-- [ ] Implementar, correr `uv run pytest tests/domains/chat`, commit `feat(chat): store conversations and messages`.
+- [x] Tests por HTTP: crear devuelve 201 con título "Nueva conversación"; listar ordena por `updated_at` descendente; historial vacío devuelve `[]`; id inexistente y conversación de otro usuario devuelven 404 `CONVERSATION_NOT_FOUND`.
+- [x] Test de repositorio: dos `start_run` simultáneos sobre la misma conversación, uno solo gana y el otro lanza `RunInProgress`.
+- [x] Implementar, correr `uv run pytest tests/domains/chat`, commit `feat(chat): store conversations and messages`.
 
 ### Tarea 5: Claude detrás de una interfaz (PR 3)
 
@@ -161,11 +161,11 @@ class LLMRefused(AppError): ...       # 422 LLM_REFUSED
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal: ...
 ```
 
-- [ ] Cargar la skill `claude-api` y leer streaming, rechazos y fallback en Python.
-- [ ] Tests con el cliente HTTP simulado: los textos salen en orden y `Completed` llega último; `stop_reason: "refusal"` lanza `LLMRefused`; un 529 o un timeout lanza `LLMUnavailable`; el pedido no incluye `temperature` y sí esfuerzo `medium`.
-- [ ] Test de costo: `cost_usd("claude-opus-5-6", 1_000_000, 1_000_000) == Decimal("24")`. Un modelo desconocido lanza `KeyError`, no devuelve cero.
-- [ ] `FakeLLM(chunks, fail_after=None)` para tests y para desarrollar sin costo.
-- [ ] `prompts/chat.md`: responde en español rioplatense, solo sobre motos, y sin datos técnicos exactos porque no tiene fuentes.
+- [x] Cargar la skill `claude-api` y leer streaming, rechazos y fallback en Python.
+- [x] Tests con el cliente HTTP simulado: los textos salen en orden y `Completed` llega último; `stop_reason: "refusal"` lanza `LLMRefused`; un 529 o un timeout lanza `LLMUnavailable`; el pedido no incluye `temperature` y sí esfuerzo `medium`.
+- [x] Test de costo: `cost_usd("claude-opus-5-6", 1_000_000, 1_000_000) == Decimal("24")`. Un modelo desconocido lanza `KeyError`, no devuelve cero.
+- [x] `FakeLLM(chunks, fail_after=None)` para tests y para desarrollar sin costo.
+- [x] `prompts/chat.md`: responde en español rioplatense, solo sobre motos, y sin datos técnicos exactos porque no tiene fuentes.
 - [ ] Commit `feat(llm): add claude adapter`. La primera prueba real, un único mensaje, se hace con el OK del usuario.
 
 ### Tarea 6: Enviar un mensaje con respuesta progresiva (PR 3)
@@ -181,16 +181,16 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal: ...
 | `message.completed` | `{"message_id", "outcome": "answered" o "off_topic", "sources": []}` |
 | `run.failed` | `{"code", "request_id"}` |
 
-- [ ] Tests del pedido: `content` vacío, solo con espacios o de 4001 caracteres devuelve 422 `VALIDATION_ERROR`; 4000 se acepta; `agent` distinto de `"auto"` devuelve 422 `AGENT_NOT_AVAILABLE`.
-- [ ] Test del camino normal: eventos en orden, dos mensajes guardados, `run` completado con tokens y costo, y título de la conversación igual a los primeros 60 caracteres del primer mensaje.
-- [ ] Test de repetición: el mismo `client_message_id` devuelve la respuesta guardada, sin llamar otra vez al modelo ni duplicar mensajes.
-- [ ] Test de concurrencia: otro mensaje durante una respuesta devuelve 409 `RUN_IN_PROGRESS`.
-- [ ] Test de desconexión: al cerrar el cliente después de dos fragmentos, queda un mensaje `stopped` con ese texto y se puede enviar otro.
-- [ ] Test de caída: un `run` en `running` con más de 5 minutos pasa a `failed` y permite enviar.
-- [ ] Test de falla a mitad: llega `run.failed` con `LLM_UNAVAILABLE` y no queda un mensaje `complete`.
-- [ ] Test de contexto: con 30 mensajes previos, el modelo recibe los últimos 20 y el primero es del usuario.
-- [ ] Implementar. Exportar `openapi.json`; CI falla si quedó desactualizado.
-- [ ] Comprobar a mano con `curl -N` y `LLM_PROVIDER=fake`. Commit `feat(chat): stream answers`, push y PR 3.
+- [x] Tests del pedido: `content` vacío, solo con espacios o de 4001 caracteres devuelve 422 `VALIDATION_ERROR`; 4000 se acepta; `agent` distinto de `"auto"` devuelve 422 `AGENT_NOT_AVAILABLE`.
+- [x] Test del camino normal: eventos en orden, dos mensajes guardados, `run` completado con tokens y costo, y título de la conversación igual a los primeros 60 caracteres del primer mensaje.
+- [x] Test de repetición: el mismo `client_message_id` devuelve la respuesta guardada, sin llamar otra vez al modelo ni duplicar mensajes.
+- [x] Test de concurrencia: otro mensaje durante una respuesta devuelve 409 `RUN_IN_PROGRESS`.
+- [x] Test de desconexión: al cerrar el cliente después de dos fragmentos, queda un mensaje `stopped` con ese texto y se puede enviar otro.
+- [x] Test de caída: un `run` en `running` con más de 5 minutos pasa a `failed` y permite enviar.
+- [x] Test de falla a mitad: llega `run.failed` con `LLM_UNAVAILABLE` y no queda un mensaje `complete`.
+- [x] Test de contexto: con 30 mensajes previos, el modelo recibe los últimos 20 y el primero es del usuario.
+- [x] Implementar. Exportar `openapi.json`; CI falla si quedó desactualizado.
+- [x] Comprobar a mano con `curl -N` y `LLM_PROVIDER=fake`. Commit `feat(chat): stream answers`, push y PR 3.
 
 ### Tarea 7: Datos del chat en el front (PR 4)
 

@@ -1,0 +1,60 @@
+import logging
+from collections.abc import AsyncGenerator, Sequence
+from typing import Literal
+
+from anthropic import AnthropicError, AsyncAnthropic
+from anthropic.types import MessageParam
+
+from moto_copilot.shared.llm.port import (
+    ChatTurn,
+    Completed,
+    LLMRefused,
+    LLMUnavailable,
+    TextDelta,
+)
+
+logger = logging.getLogger(__name__)
+
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+
+# Incluye lo que el modelo razona antes de contestar.
+MAX_TOKENS = 16_000
+
+
+def to_message(turn: ChatTurn) -> MessageParam:
+    if turn.role == "user":
+        return {"role": "user", "content": turn.content}
+    return {"role": "assistant", "content": turn.content}
+
+
+class ClaudeLLM:
+    def __init__(self, client: AsyncAnthropic, *, model: str, effort: Effort) -> None:
+        self._client = client
+        self._effort = effort
+        self.model = model
+
+    async def stream(
+        self, *, system: str, turns: Sequence[ChatTurn]
+    ) -> AsyncGenerator[TextDelta | Completed]:
+        try:
+            async with self._client.messages.stream(
+                model=self.model,
+                max_tokens=MAX_TOKENS,
+                system=system,
+                messages=[to_message(turn) for turn in turns],
+                output_config={"effort": self._effort},
+            ) as stream:
+                async for text in stream.text_stream:
+                    yield TextDelta(text)
+                message = await stream.get_final_message()
+        # El SDK ya reintentó lo que se podía y traduce los errores de red.
+        except AnthropicError as exc:
+            logger.warning("Claude no respondió: %s", type(exc).__name__, exc_info=exc)
+            raise LLMUnavailable from exc
+
+        if message.stop_reason == "refusal":
+            raise LLMRefused
+        if message.stop_reason is None:
+            logger.warning("La respuesta de Claude terminó sin cierre")
+            raise LLMUnavailable
+        yield Completed(self.model, message.usage.input_tokens, message.usage.output_tokens)

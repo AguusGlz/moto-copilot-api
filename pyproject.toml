@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "anthropic>=2.25,<3",
     "asyncpg>=0.32.0",
     "fastapi>=0.169.1",
     "pydantic-settings>=2.16.4",
@@ -41,7 +42,7 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "ASYNC110"]
 
 [tool.mypy]
 strict = true
@@ -54,6 +55,7 @@ ignore_missing_imports = true
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "httpx2>=2.18.3",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
