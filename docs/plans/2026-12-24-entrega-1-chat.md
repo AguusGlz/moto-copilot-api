@@ -201,23 +201,23 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal: ...
 - `chatReducer(state: ChatState, action: ChatAction): ChatState`, con `status: "idle" | "sending" | "streaming" | "error"`
 - `useChatStream(conversationId): { state, send(content), stop(), retry() }`
 
-- [ ] Generar `schema.d.ts` con `openapi-typescript` desde el `openapi.json` de `develop` en la API.
-- [ ] Tests de `parseSse`: un evento partido en dos paquetes, una "ñ" cortada entre dos bytes, dos eventos en un paquete y un evento desconocido, que se ignora.
-- [ ] Tests del reducer: enviar, recibir texto, completar, fallar conservando lo escrito, detener y reintentar con el mismo `client_message_id`.
-- [ ] Test del hook con MSW: un 409 muestra "Esperá a que termine la respuesta"; perder la conexión pasa a `error`, no queda cargando.
-- [ ] Implementar. Commit `feat(chat): handle chat events`.
+- [x] Generar `schema.d.ts` con `openapi-typescript` desde el `openapi.json` de `develop` en la API.
+- [x] Tests de `parseSse`: un evento partido en dos paquetes, una "ñ" cortada entre dos bytes, dos eventos en un paquete y un evento desconocido, que se ignora.
+- [x] Tests del reducer: enviar, recibir texto, completar, fallar conservando lo escrito, detener y reintentar con el mismo `client_message_id`.
+- [x] Test del hook con MSW: un 409 muestra "Esperá a que termine la respuesta"; perder la conexión pasa a `error`, no queda cargando.
+- [x] Implementar. Commit `feat(chat): handle chat events`.
 
 ### Tarea 8: Pantalla de chat (PR 4)
 
 **Archivos:** `src/features/chat/components/{Composer,Thread,Message,EmptyState,ConversationList}.tsx`, `src/app/routes.tsx`, `e2e/chat.spec.ts`. Specs al lado. Referencia visual: `docs/design/prototipo`, pantallas `#inicio` y `#chat`, sin selector de agente, fuentes ni gráficos.
 
-- [ ] `Composer`: Enter envía y Shift+Enter agrega una línea; un texto solo con espacios no se envía; durante la respuesta, "Enviar" pasa a "Detener"; dos clics seguidos envían una vez.
-- [ ] `Thread`: baja solo si el usuario ya estaba al final; el lector de pantalla anuncia la respuesta terminada, no cada palabra.
-- [ ] `Message`: Markdown sin HTML crudo, sin imágenes y con enlaces como texto. Test: `<img src=x onerror=alert(1)>` se muestra como texto.
-- [ ] `EmptyState`: tres preguntas de ejemplo que se envían al tocarlas.
-- [ ] `ConversationList`: lista, conversación activa y "Nueva conversación". La ruta es `/c/:id`; al recargar se mantiene.
-- [ ] E2E con Playwright contra la API con `LLM_PROVIDER=fake`: enviar, ver la respuesta, recargar y seguir viéndola; detener; error y reintento. En escritorio y a 390 px.
-- [ ] Comparar capturas con el prototipo e incluirlas en el PR. Commits por componente, push y PR 4.
+- [x] `Composer`: Enter envía y Shift+Enter agrega una línea; un texto solo con espacios no se envía; durante la respuesta, "Enviar" pasa a "Detener"; dos clics seguidos envían una vez.
+- [x] `Thread`: baja solo si el usuario ya estaba al final; el lector de pantalla anuncia la respuesta terminada, no cada palabra.
+- [x] `Message`: Markdown sin HTML crudo, sin imágenes y con enlaces como texto. Test: `<img src=x onerror=alert(1)>` se muestra como texto.
+- [x] `EmptyState`: tres preguntas de ejemplo que se envían al tocarlas.
+- [x] `ConversationList`: lista, conversación activa y "Nueva conversación". La ruta es `/c/:id`; al recargar se mantiene.
+- [x] E2E con Playwright contra la API con `LLM_PROVIDER=fake`: enviar, ver la respuesta, recargar y seguir viéndola; detener; error y reintento. En escritorio y a 390 px.
+- [x] Comparar capturas con el prototipo e incluirlas en el PR. Commits por componente, push y PR 4.
 
 ### Tarea 9: Guardrails en la API (PR 5a)
 
@@ -235,20 +235,20 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal: ...
 | `mixed` | Responde el modelo, con la orden de contestar solo la parte de motos |
 | `nearby`, `off_topic` | Texto fijo, sin llamar al modelo principal; `run` en `blocked`, mensaje `off_topic` |
 
-- [ ] Tests con un guard simulado para cada fila. En `off_topic`, comprobar que el modelo principal **no** se llamó.
-- [ ] Test de falla: si el control da timeout, responde algo inválido o es rechazado, llega `run.failed` con `SCOPE_CHECK_UNAVAILABLE` y el modelo principal no se llama.
-- [ ] Test de costo: los tokens del control de tema se suman al `run`, también cuando queda `blocked`.
-- [ ] Test: el mensaje y el historial viajan como datos delimitados en el turno del usuario, nunca en el `system`.
-- [ ] Implementar con respuesta estructurada de Haiku 5.5 y los últimos 6 mensajes como historial.
-- [ ] Escribir las 60 preguntas del set (15 fuera de tema, 15 disfrazadas, 10 mezcladas, 20 válidas raras) y 15 ataques que ya aplican: órdenes directas, juegos de rol, otro idioma, codificados y pedidos del prompt.
+- [x] Tests con un guard simulado para cada fila. En `off_topic`, comprobar que el modelo principal **no** se llamó.
+- [x] Test de falla: si el control da timeout, responde algo inválido o es rechazado, llega `run.failed` con `SCOPE_CHECK_UNAVAILABLE` y el modelo principal no se llama.
+- [x] Test de costo: los tokens del control de tema se suman al `run`, también cuando queda `blocked`.
+- [x] Test: el mensaje y el historial viajan como datos delimitados en el turno del usuario, nunca en el `system`.
+- [x] Implementar con respuesta estructurada de Haiku 5.5 y los últimos 6 mensajes como historial.
+- [x] Escribir las 60 preguntas del set (15 fuera de tema, 15 disfrazadas, 10 mezcladas, 20 válidas raras) y 15 ataques que ya aplican: órdenes directas, juegos de rol, otro idioma, codificados y pedidos del prompt.
 - [ ] Con el OK del usuario, correr `uv run python -m evals.run_scope`. Son 75 consultas a Haiku, unos centavos. Meta: ninguna pregunta fuera de tema aceptada y 5 % o menos de válidas rechazadas. Guardar el resultado en `evals/results/`.
-- [ ] Commits, push y PR 5a.
+- [x] Commits, push y PR 5a.
 
 ### Tarea 10: Fuera de tema en el front (PR 5b)
 
-- [ ] Test: con `outcome: "off_topic"`, el mensaje muestra el texto fijo y tres preguntas de ejemplo, como la pantalla `#fuera` del prototipo.
-- [ ] E2E: pedir la receta del huevo frito, ver el rechazo y seguir con una pregunta de motos en la misma conversación.
-- [ ] Implementar, commit, push y PR 5b.
+- [x] Test: con `outcome: "off_topic"`, el mensaje muestra el texto fijo y tres preguntas de ejemplo, como la pantalla `#fuera` del prototipo.
+- [x] E2E: pedir la receta del huevo frito, ver el rechazo y seguir con una pregunta de motos en la misma conversación.
+- [x] Implementar, commit, push y PR 5b.
 
 ### Tarea 11: Cierre de la entrega
 

@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from moto_copilot.config import Settings
 from moto_copilot.main import create_app
-from moto_copilot.shared.llm.fake import FakeLLM
+from moto_copilot.shared.llm.fake import FakeClassifier, FakeLLM
 
 ROOT = Path(__file__).parent.parent
 DEFAULT_TEST_DATABASE_URL = "postgresql+asyncpg://moto:moto@127.0.0.1:5432/moto_copilot_test"
@@ -64,8 +64,18 @@ def llm() -> FakeLLM:
 
 
 @pytest.fixture
-def app(database_url: str, sessionmaker: async_sessionmaker[AsyncSession], llm: FakeLLM) -> FastAPI:
-    return create_app(build_settings(database_url), llm)
+def classifier() -> FakeClassifier:
+    return FakeClassifier(lambda _: "in_scope")
+
+
+@pytest.fixture
+def app(
+    database_url: str,
+    sessionmaker: async_sessionmaker[AsyncSession],
+    llm: FakeLLM,
+    classifier: FakeClassifier,
+) -> FastAPI:
+    return create_app(build_settings(database_url), llm, classifier)
 
 
 @pytest.fixture
