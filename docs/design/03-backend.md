@@ -82,6 +82,7 @@ Los dominios motorcycles, manuals y profile repiten los archivos de chat que nec
 | GET /v1/conversations | Listar conversaciones | 200 |
 | GET /v1/conversations/{id}/messages | Leer historial | 200 |
 | POST /v1/conversations/{id}/messages | Enviar mensaje | 200, eventos |
+| POST /v1/conversations/{id}/messages/stop | Detener la respuesta | 204 |
 | GET /v1/agents | Agentes activos para el selector | 200 |
 | GET /v1/motorcycles | Buscar motos | 200 |
 | GET /v1/motorcycles/compare | Comparar de 2 a 4 | 200 |

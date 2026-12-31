@@ -40,6 +40,10 @@ class MessageOut(BaseModel):
     created_at: datetime
 
 
+class StopMessage(BaseModel):
+    client_message_id: UUID
+
+
 class SendMessage(BaseModel):
     client_message_id: UUID
     agent: str = "auto"

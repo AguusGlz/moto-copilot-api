@@ -10,7 +10,12 @@ from moto_copilot.domains.chat.errors import AgentNotAvailable, ConversationNotF
 from moto_copilot.domains.chat.events import Event, encode
 from moto_copilot.domains.chat.models import LOCAL_USER_ID, Conversation, Message
 from moto_copilot.domains.chat.repository import ChatRepository
-from moto_copilot.domains.chat.schemas import ConversationOut, MessageOut, SendMessage
+from moto_copilot.domains.chat.schemas import (
+    ConversationOut,
+    MessageOut,
+    SendMessage,
+    StopMessage,
+)
 from moto_copilot.domains.chat.service import ChatService
 from moto_copilot.shared.db.session import get_session
 from moto_copilot.shared.http.event_stream import EventStreamResponse
@@ -84,6 +89,17 @@ async def send_message(
     # Con el primer evento ya se sabe si el mensaje se acepta. Antes de eso, un
     # error todavía puede responderse con su propio estado HTTP.
     return EventStreamResponse(await anext(events), events)
+
+
+@router.post("/{conversation_id}/messages/stop", status_code=204)
+async def stop_message(
+    conversation_id: UUID, body: StopMessage, user_id: UserId, service: Service
+) -> None:
+    """Detiene la respuesta a un mensaje y espera a que se guarde lo escrito.
+
+    Cortar la conexión también la detiene, pero un proxy puede no avisar del corte.
+    """
+    await service.stop(conversation_id, user_id, body.client_message_id)
 
 
 async def encode_all(events: AsyncGenerator[Event]) -> AsyncGenerator[str]:

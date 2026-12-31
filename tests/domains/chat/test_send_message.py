@@ -295,3 +295,87 @@ async def test_disconnection_before_any_text(
     # La conversación ya siguió: no se responde un mensaje viejo fuera de orden.
     r = await live_client.post(url, json=body)
     assert (r.status_code, r.json()["code"]) == (409, "MESSAGE_SUPERSEDED")
+
+
+async def test_stop_works_without_closing_the_connection(
+    live_client: httpx.AsyncClient, url: str, llm: FakeLLM
+) -> None:
+    """Un proxy puede mantener abierta la conexión aunque el usuario se haya ido."""
+    llm.chunks = ["Uno ", *["más "] * 100]
+    llm.delay = 0.1
+    body = payload("Hola")
+    async with live_client.stream("POST", url, json=body) as stream:
+        lines = stream.aiter_lines()
+        async for line in lines:
+            if line == "event: message.delta":
+                break
+        r = await live_client.post(
+            f"{url}/stop", json={"client_message_id": body["client_message_id"]}
+        )
+        assert r.status_code == 204
+        # Al volver ya está guardada y se puede seguir.
+        _, answer = await history(live_client, url)
+        assert answer[1].startswith("Uno ")
+        assert answer[2] == "stopped"
+        rest = [line async for line in lines]
+    assert "event: message.completed" not in rest
+    assert "event: run.failed" not in rest
+
+    llm.chunks, llm.delay = ["Listo"], 0
+    r = await live_client.post(url, json=payload("Otra"))
+    assert names(r.text)[-1] == "message.completed"
+
+
+async def test_stop_before_any_text(
+    live_client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
+) -> None:
+    llm.delay = 60
+    body = payload("Hola")
+    async with live_client.stream("POST", url, json=body) as stream:
+        await live_client.post(f"{url}/stop", json={"client_message_id": body["client_message_id"]})
+        assert (await last_run(sessionmaker)).status == "stopped"
+        await stream.aread()
+    assert await history(live_client, url) == [("user", "Hola", "complete")]
+
+
+async def test_stop_that_arrives_before_the_message(
+    client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
+) -> None:
+    llm.delay = 60
+    body = payload("Hola")
+    stop = asyncio.create_task(
+        client.post(f"{url}/stop", json={"client_message_id": body["client_message_id"]})
+    )
+    await asyncio.sleep(0.2)
+    await client.post(url, json=body)
+    assert (await stop).status_code == 204
+    assert (await last_run(sessionmaker)).status == "stopped"
+
+
+async def test_stop_after_the_answer_changes_nothing(client: httpx.AsyncClient, url: str) -> None:
+    body = payload("Hola")
+    await client.post(url, json=body)
+    r = await client.post(f"{url}/stop", json={"client_message_id": body["client_message_id"]})
+    assert r.status_code == 204
+    assert (await history(client, url))[1] == ("assistant", "Depende del uso.", "complete")
+
+
+async def test_stop_in_a_missing_conversation(client: httpx.AsyncClient, url: str) -> None:
+    r = await client.post(
+        f"/v1/conversations/{uuid4()}/messages/stop", json={"client_message_id": str(uuid4())}
+    )
+    assert (r.status_code, r.json()["code"]) == (404, "CONVERSATION_NOT_FOUND")
+
+
+async def test_stop_does_not_touch_a_later_answer(
+    client: httpx.AsyncClient, url: str, sessionmaker: Sessionmaker
+) -> None:
+    old = payload("Vieja")
+    await client.post(url, json=old)
+    await client.post(url, json=payload("Nueva"))
+    conversation_id = UUID(url.split("/")[3])
+    async with sessionmaker.begin() as session:
+        run = await ChatRepository(session).start_run(conversation_id, "fake")
+    await client.post(f"{url}/stop", json={"client_message_id": old["client_message_id"]})
+    async with sessionmaker() as session:
+        assert (await session.get_one(Run, run.id)).stop_requested_at is None

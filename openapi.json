@@ -179,6 +179,53 @@
           }
         }
       }
+    },
+    "/v1/conversations/{conversation_id}/messages/stop": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Stop Message",
+        "description": "Detiene la respuesta a un mensaje y espera a que se guarde lo escrito.\n\nCortar la conexión también la detiene, pero un proxy puede no avisar del corte.",
+        "operationId": "stop_message_v1_conversations__conversation_id__messages_stop_post",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -403,6 +450,20 @@
           "content"
         ],
         "title": "SendMessage"
+      },
+      "StopMessage": {
+        "properties": {
+          "client_message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Message Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_message_id"
+        ],
+        "title": "StopMessage"
       },
       "ValidationError": {
         "properties": {
