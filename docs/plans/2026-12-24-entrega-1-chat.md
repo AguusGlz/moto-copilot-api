@@ -166,7 +166,8 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal: ...
 - [x] Test de costo: `cost_usd("claude-opus-5-6", 1_000_000, 1_000_000) == Decimal("24")`. Un modelo desconocido lanza `KeyError`, no devuelve cero.
 - [x] `FakeLLM(chunks, fail_after=None)` para tests y para desarrollar sin costo.
 - [x] `prompts/chat.md`: responde en español rioplatense, solo sobre motos, y sin datos técnicos exactos porque no tiene fuentes.
-- [ ] Commit `feat(llm): add claude adapter`. La primera prueba real, un único mensaje, se hace con el OK del usuario.
+- [x] Commit `feat(llm): add claude adapter`.
+- [ ] La primera prueba real, un único mensaje, se hace con el OK del usuario. Prevista para el 7 de enero de 2027.
 
 ### Tarea 6: Enviar un mensaje con respuesta progresiva (PR 3)
 
@@ -252,10 +253,12 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal: ...
 
 ### Tarea 11: Cierre de la entrega
 
-- [ ] **Prueba corta de Vercel**, descartable: un front que reenvía `/v1` a una función de FastAPI que manda un evento por segundo durante 30 segundos. Anotar si los eventos llegan de a uno o todos juntos. Si llegan juntos, decidir la alternativa antes de la entrega 2 y corregir 09-deploy.
+- [x] **Prueba corta de Vercel**, descartable: un front que reenvía `/v1` a una función de FastAPI que manda un evento por segundo durante 30 segundos. Anotar si los eventos llegan de a uno o todos juntos. Si llegan juntos, decidir la alternativa antes de la entrega 2 y corregir 09-deploy. Resultado: 45 eventos, uno por segundo, sin juntarse.
 - [ ] Recorrido completo a mano: conversar, recargar, detener, cortar la red, pedir algo fuera de tema, en escritorio y celular.
-- [ ] Actualizar los README con capturas reales y pasos para levantar cada repo.
-- [ ] PR de `develop` a `master` en los dos repos. Etiquetar `v0.1.0` después de que el usuario lo valide.
+- [x] Actualizar los README con capturas reales y pasos para levantar cada repo.
+- [ ] Cambiar la captura de la respuesta de ejemplo por una de Claude, después de la primera prueba real.
+- [x] PR de `develop` a `master` en los dos repos.
+- [ ] Etiquetar `v0.1.0` después de que el usuario lo valide.
 
 ## Fuera de esta entrega
 
