@@ -246,9 +246,9 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal: ...
 
 ### Tarea 10: Fuera de tema en el front (PR 5b)
 
-- [ ] Test: con `outcome: "off_topic"`, el mensaje muestra el texto fijo y tres preguntas de ejemplo, como la pantalla `#fuera` del prototipo.
-- [ ] E2E: pedir la receta del huevo frito, ver el rechazo y seguir con una pregunta de motos en la misma conversación.
-- [ ] Implementar, commit, push y PR 5b.
+- [x] Test: con `outcome: "off_topic"`, el mensaje muestra el texto fijo y tres preguntas de ejemplo, como la pantalla `#fuera` del prototipo.
+- [x] E2E: pedir la receta del huevo frito, ver el rechazo y seguir con una pregunta de motos en la misma conversación.
+- [x] Implementar, commit, push y PR 5b.
 
 ### Tarea 11: Cierre de la entrega
 
