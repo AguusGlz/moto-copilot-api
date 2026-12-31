@@ -1,4 +1,4 @@
-"""Punto de entrada para Vercel, que busca una variable `app` en este archivo."""
+"""Entry point for Vercel, which looks for an `app` variable in this file."""
 
 from moto_copilot.main import create_app
 

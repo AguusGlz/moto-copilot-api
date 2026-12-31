@@ -1,4 +1,4 @@
-"""El adaptador con el SDK real y las respuestas HTTP simuladas."""
+"""The adapter with the real SDK and simulated HTTP responses."""
 
 import json
 from collections.abc import AsyncIterator, Callable

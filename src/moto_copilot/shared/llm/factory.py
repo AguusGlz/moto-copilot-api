@@ -6,7 +6,7 @@ from moto_copilot.shared.llm.fake import DEMO_CHUNKS, FakeLLM
 from moto_copilot.shared.llm.port import LLM
 from moto_copilot.shared.llm.pricing import PRICES
 
-# Máximo sin recibir nada. Claude manda señales mientras razona.
+# Longest wait without receiving anything. Claude sends signals while it reasons.
 TIMEOUT_SECONDS = 60
 
 
@@ -24,8 +24,7 @@ def create_classifier(settings: Settings) -> ClaudeClassifier:
     return ClaudeClassifier(create_client(settings), model=settings.scope_model)
 
 
-# Las dos comprobaciones corren al arrancar: mejor eso que descubrirlo con la
-# primera respuesta.
+# Both checks run at startup: better than finding out with the first answer.
 def require_price(variable: str, model: str) -> None:
     if model not in PRICES:
         raise ValueError(f"{variable} has no price set: {model}")

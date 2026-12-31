@@ -27,7 +27,7 @@ async def test_message_and_history_travel_as_data() -> None:
 
     system, content = classifier.calls[0]
     assert system == "Rules"
-    # La etiqueta de cierre es la nuestra: la del mensaje quedó escapada.
+    # The closing tag is ours: the one in the message was escaped.
     assert content.count("</data>") == 1
     data = json.loads(content.split("\n")[1])
     assert data["message"] == attack

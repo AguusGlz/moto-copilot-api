@@ -25,12 +25,12 @@ router = APIRouter(prefix="/v1/conversations", tags=["chat"])
 
 
 def current_user_id() -> UUID:
-    """Un solo usuario local, hasta que exista el login."""
+    """A single local user, until sign-in exists."""
     return LOCAL_USER_ID
 
 
-# `scope="function"` hace el commit antes de responder. Por defecto sería después,
-# y el siguiente pedido podría no ver lo que se acaba de guardar.
+# `scope="function"` commits before responding. By default it would be after,
+# and the next request might not see what was just saved.
 Session = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
@@ -87,8 +87,8 @@ async def send_message(
     events = encode_all(
         service.send(conversation_id, user_id, body.client_message_id, body.content)
     )
-    # Con el primer evento ya se sabe si el mensaje se acepta. Antes de eso, un
-    # error todavía puede responderse con su propio estado HTTP.
+    # The first event tells whether the message is accepted. Before that, an
+    # error can still be returned with its own HTTP status.
     return EventStreamResponse(await anext(events), events)
 
 
@@ -96,9 +96,9 @@ async def send_message(
 async def stop_message(
     conversation_id: UUID, body: StopMessage, user_id: UserId, service: Service
 ) -> None:
-    """Detiene la respuesta a un mensaje y espera a que se guarde lo escrito.
+    """Stops the answer to a message and waits until what was written is saved.
 
-    Cortar la conexión también la detiene, pero un proxy puede no avisar del corte.
+    Closing the connection also stops it, but a proxy may not report the closing.
     """
     await service.stop(conversation_id, user_id, body.client_message_id)
 

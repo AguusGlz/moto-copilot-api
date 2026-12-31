@@ -28,7 +28,7 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id"),
     )
-    # Hasta que exista el login, todo pertenece a un único usuario local.
+    # Until sign-in exists, everything belongs to a single local user.
     op.execute("INSERT INTO users (id) VALUES ('00000000-0000-0000-0000-000000000001')")
     op.create_table(
         "conversations",

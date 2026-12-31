@@ -2,7 +2,7 @@ services:
   db:
     image: pgvector/pgvector:pg17
     environment:
-      # Solo para desarrollo: el puerto no se abre fuera de esta computadora.
+      # For development only: the port is not open outside this computer.
       POSTGRES_USER: moto
       POSTGRES_PASSWORD: moto
       POSTGRES_DB: moto_copilot
@@ -12,7 +12,7 @@ services:
       - db-data:/var/lib/postgresql/data
       - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql:ro
     healthcheck:
-      # Por TCP: durante la carga inicial, PostgreSQL solo atiende por socket.
+      # Over TCP: during the initial load, PostgreSQL only listens on a socket.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U moto -d moto_copilot"]
       interval: 2s
       timeout: 3s

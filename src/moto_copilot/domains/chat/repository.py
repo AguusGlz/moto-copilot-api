@@ -18,7 +18,7 @@ from moto_copilot.domains.chat.models import (
     RunStatus,
 )
 
-# Un `run` más viejo quedó colgado, por ejemplo por una caída del servidor.
+# An older `run` was left hanging, for example by a server crash.
 STALE_RUN_AFTER = timedelta(minutes=5)
 
 
@@ -30,7 +30,7 @@ class Usage:
 
 
 class ChatRepository:
-    """SQL del chat. No hace commit: la transacción la maneja quien lo usa."""
+    """SQL for the chat. It does not commit: the caller owns the transaction."""
 
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -53,7 +53,7 @@ class ChatRepository:
     async def get_conversation(
         self, conversation_id: UUID, user_id: UUID, *, lock: bool = False
     ) -> Conversation | None:
-        """Con `lock`, los envíos a la misma conversación pasan de a uno."""
+        """With `lock`, sends to the same conversation go one at a time."""
         query = select(Conversation).where(
             Conversation.id == conversation_id, Conversation.user_id == user_id
         )
@@ -76,7 +76,7 @@ class ChatRepository:
         return result.all()
 
     async def last_messages(self, conversation_id: UUID, limit: int) -> Sequence[Message]:
-        """Los últimos `limit` mensajes, del más viejo al más nuevo."""
+        """The last `limit` messages, from oldest to newest."""
         result = await self._session.scalars(
             select(Message)
             .where(Message.conversation_id == conversation_id)
@@ -88,7 +88,7 @@ class ChatRepository:
     async def find_exchange(
         self, conversation_id: UUID, client_message_id: UUID
     ) -> Sequence[Message]:
-        """El mensaje con ese identificador y los que siguen, en orden."""
+        """The message with that identifier and the ones after it, in order."""
         start = (
             select(Message.position)
             .where(
@@ -154,7 +154,7 @@ class ChatRepository:
         usage: Usage | None = None,
         error_code: str | None = None,
     ) -> bool:
-        """Cierra el `run`. Devuelve `False` si ya estaba cerrado."""
+        """Closes the `run`. Returns `False` if it was already closed."""
         finished = await self._session.scalar(
             update(Run)
             .where(Run.id == run_id, Run.status == "running")
@@ -171,7 +171,7 @@ class ChatRepository:
         return finished is not None
 
     async def request_stop(self, conversation_id: UUID) -> bool:
-        """Pide detener la respuesta en curso. Devuelve `False` si no hay ninguna."""
+        """Asks to stop the answer in progress. Returns `False` if there is none."""
         requested = await self._session.scalar(
             update(Run)
             .where(Run.conversation_id == conversation_id, Run.status == "running")

@@ -47,7 +47,7 @@ def create_app(
     app.state.chat_prompt = (PROMPTS / "chat.md").read_text(encoding="utf-8")
 
     register_error_handlers(app)
-    # El último que se agrega queda afuera: primero se asigna el request_id.
+    # The last one added is the outermost: the request_id is assigned first.
     app.add_middleware(UnexpectedErrorMiddleware)
     app.add_middleware(RequestIdMiddleware)
 

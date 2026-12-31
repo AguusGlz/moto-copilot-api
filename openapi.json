@@ -186,7 +186,7 @@
           "chat"
         ],
         "summary": "Stop Message",
-        "description": "Detiene la respuesta a un mensaje y espera a que se guarde lo escrito.\n\nCortar la conexión también la detiene, pero un proxy puede no avisar del corte.",
+        "description": "Stops the answer to a message and waits until what was written is saved.\n\nClosing the connection also stops it, but a proxy may not report the closing.",
         "operationId": "stop_message_v1_conversations__conversation_id__messages_stop_post",
         "parameters": [
           {
