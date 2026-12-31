@@ -43,6 +43,7 @@ def get_service(request: Request) -> ChatService:
     return ChatService(
         state.sessionmaker,
         state.llm,
+        state.scope_guard,
         system=state.chat_prompt,
         request_id=get_request_id(request),
     )

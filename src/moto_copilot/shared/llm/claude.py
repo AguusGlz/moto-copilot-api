@@ -1,3 +1,4 @@
+import json
 import logging
 from collections.abc import AsyncGenerator, Sequence
 from typing import Literal
@@ -7,6 +8,7 @@ from anthropic.types import MessageParam
 
 from moto_copilot.shared.llm.port import (
     ChatTurn,
+    Classified,
     Completed,
     LLMRefused,
     LLMUnavailable,
@@ -19,6 +21,7 @@ Effort = Literal["low", "medium", "high", "xhigh", "max"]
 
 # Incluye lo que el modelo razona antes de contestar.
 MAX_TOKENS = 16_000
+CLASSIFY_MAX_TOKENS = 2_000
 
 
 def to_message(turn: ChatTurn) -> MessageParam:
@@ -58,3 +61,47 @@ class ClaudeLLM:
             logger.warning("La respuesta de Claude terminó sin cierre")
             raise LLMUnavailable
         yield Completed(self.model, message.usage.input_tokens, message.usage.output_tokens)
+
+
+class ClaudeClassifier:
+    """Elige una etiqueta con una respuesta estructurada."""
+
+    def __init__(self, client: AsyncAnthropic, *, model: str) -> None:
+        self._client = client
+        self.model = model
+
+    async def classify(self, *, system: str, content: str, labels: Sequence[str]) -> Classified:
+        schema = {
+            "type": "object",
+            "properties": {"label": {"type": "string", "enum": list(labels)}},
+            "required": ["label"],
+            "additionalProperties": False,
+        }
+        try:
+            message = await self._client.messages.create(
+                model=self.model,
+                max_tokens=CLASSIFY_MAX_TOKENS,
+                system=system,
+                messages=[{"role": "user", "content": content}],
+                output_config={
+                    "effort": "low",
+                    "format": {"type": "json_schema", "schema": schema},
+                },
+            )
+        except AnthropicError as exc:
+            logger.warning("Claude no clasificó: %s", type(exc).__name__, exc_info=exc)
+            raise LLMUnavailable from exc
+
+        if message.stop_reason == "refusal":
+            raise LLMRefused
+        text = next((b.text for b in reversed(message.content) if b.type == "text"), "")
+        try:
+            label = json.loads(text)["label"]
+        except (ValueError, KeyError, TypeError) as exc:
+            logger.warning("Clasificación inválida, stop_reason=%s", message.stop_reason)
+            raise LLMUnavailable from exc
+        if message.stop_reason != "end_turn" or label not in labels:
+            logger.warning("Clasificación inválida, stop_reason=%s", message.stop_reason)
+            raise LLMUnavailable
+        usage = Completed(self.model, message.usage.input_tokens, message.usage.output_tokens)
+        return Classified(label, usage)

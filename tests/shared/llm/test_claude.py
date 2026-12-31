@@ -7,9 +7,10 @@ import httpx2
 import pytest
 from anthropic import AsyncAnthropic, DefaultAsyncHttpxClient
 
-from moto_copilot.shared.llm.claude import ClaudeLLM
+from moto_copilot.shared.llm.claude import ClaudeClassifier, ClaudeLLM
 from moto_copilot.shared.llm.port import (
     ChatTurn,
+    Classified,
     Completed,
     LLMRefused,
     LLMUnavailable,
@@ -125,3 +126,63 @@ async def test_connection_lost_while_answering_is_unavailable() -> None:
 async def test_answer_without_ending_is_unavailable() -> None:
     with pytest.raises(LLMUnavailable):
         await ask(lambda _: streamed(START + text("Ho")))
+
+
+def reply(text: str, stop_reason: str = "end_turn") -> httpx2.Response:
+    return httpx2.Response(
+        200,
+        json={
+            "id": "msg_1",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+                {"type": "thinking", "thinking": "", "signature": "x"},
+                {"type": "text", "text": text},
+            ],
+            "stop_reason": stop_reason,
+            "stop_sequence": None,
+            "usage": {"input_tokens": 12, "output_tokens": 7},
+        },
+    )
+
+
+async def classify(handler: Handler) -> Classified:
+    http_client = DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handler))
+    async with AsyncAnthropic(api_key="test", max_retries=0, http_client=http_client) as client:
+        classifier = ClaudeClassifier(client, model="claude-haiku-5-5")
+        return await classifier.classify(system="Reglas", content="Hola", labels=["si", "no"])
+
+
+async def test_classifies_with_a_structured_answer() -> None:
+    bodies = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        bodies.append(json.loads(request.content))
+        return reply('{"label": "si"}')
+
+    assert await classify(handler) == Classified("si", Completed("claude-haiku-5-5", 12, 7))
+    schema = bodies[0]["output_config"]["format"]["schema"]
+    assert schema["properties"]["label"]["enum"] == ["si", "no"]
+    assert bodies[0]["messages"] == [{"role": "user", "content": "Hola"}]
+    assert "temperature" not in bodies[0]
+
+
+@pytest.mark.parametrize(
+    ("text", "stop_reason"),
+    [
+        ("", "end_turn"),
+        ('{"label": "otra"}', "end_turn"),
+        ("[]", "end_turn"),
+        ('{"label": "si"}', "schema_enforcement_failed"),
+        ('{"label": "s', "max_tokens"),
+    ],
+)
+async def test_invalid_classification_is_unavailable(text: str, stop_reason: str) -> None:
+    with pytest.raises(LLMUnavailable):
+        await classify(lambda _: reply(text, stop_reason))
+
+
+async def test_refused_classification() -> None:
+    with pytest.raises(LLMRefused):
+        await classify(lambda _: reply("", "refusal"))

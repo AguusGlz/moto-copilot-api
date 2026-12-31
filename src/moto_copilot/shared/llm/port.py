@@ -37,6 +37,21 @@ class LLM(Protocol):
     ) -> AsyncGenerator[TextDelta | Completed]: ...
 
 
+@dataclass(frozen=True)
+class Classified:
+    label: str
+    usage: Completed
+
+
+class Classifier(Protocol):
+    @property
+    def model(self) -> str: ...
+
+    async def classify(self, *, system: str, content: str, labels: Sequence[str]) -> Classified:
+        """Elige una de las etiquetas. Quien lo usa igual debe comprobar cuál llegó."""
+        ...
+
+
 class LLMUnavailable(AppError):
     def __init__(self) -> None:
         super().__init__("LLM_UNAVAILABLE", "El asistente no está disponible", 503)

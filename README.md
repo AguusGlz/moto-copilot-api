@@ -10,7 +10,7 @@ El proyecto también es una muestra de AI Engineering: RAG, agentes, tools, MCP,
 
 ## Estado
 
-En desarrollo. La API ya guarda conversaciones y responde de forma progresiva, por ahora con respuestas simuladas por defecto. Lo próximo es la pantalla del chat.
+En desarrollo. La API guarda conversaciones, responde de forma progresiva y rechaza los temas que no son de motos. Por defecto usa respuestas simuladas, y en ese modo el control de tema es solo una demostración: rechaza recetas.
 
 La primera entrega es un chat que funciona de punta a punta, con historial, respuesta progresiva y rechazo de temas ajenos. Después se suman los agentes, el router y el RAG.
 
@@ -50,6 +50,12 @@ uv run ruff format --check
 uv run mypy src
 uv run python scripts/export_openapi.py --check   # sin --check, lo actualiza
 bash scripts/check_public.sh     # sin claves, emails reales ni registros internos
+```
+
+El control de tema se mide aparte, con el modelo real. Son 75 consultas y tienen costo:
+
+```bash
+LLM_PROVIDER=claude ANTHROPIC_API_KEY=... uv run python -m evals.run_scope
 ```
 
 ## Documentación

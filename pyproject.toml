@@ -30,13 +30,14 @@ default = true
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers --strict-config"
 filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 100
 extend-exclude = ["*.md"]
-src = ["src", "tests"]
+src = ["src", "tests", "."]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "RUF"]

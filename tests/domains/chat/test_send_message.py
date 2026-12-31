@@ -12,10 +12,15 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from moto_copilot.domains.agents.guardrails import (
+    MIXED_INSTRUCTION,
+    NEARBY_REPLY,
+    OFF_TOPIC_REPLY,
+)
 from moto_copilot.domains.chat.models import LOCAL_USER_ID, Run
 from moto_copilot.domains.chat.repository import ChatRepository
-from moto_copilot.shared.llm.fake import FakeLLM
-from moto_copilot.shared.llm.port import ChatTurn
+from moto_copilot.shared.llm.fake import FakeClassifier, FakeLLM
+from moto_copilot.shared.llm.port import ChatTurn, LLMUnavailable
 
 Sessionmaker = async_sessionmaker[AsyncSession]
 
@@ -122,7 +127,7 @@ async def test_answers_and_saves(
     ]
     run = await last_run(sessionmaker)
     assert run.id == UUID(events[0][1]["run_id"])
-    assert (run.status, run.input_tokens, run.output_tokens) == ("completed", 10, 3)
+    assert (run.status, run.input_tokens, run.output_tokens) == ("completed", 15, 4)
     assert run.cost_usd == Decimal("0")
     conversations = (await client.get("/v1/conversations")).json()
     assert conversations[0]["title"] == question[:60]
@@ -379,3 +384,81 @@ async def test_stop_does_not_touch_a_later_answer(
     await client.post(f"{url}/stop", json={"client_message_id": old["client_message_id"]})
     async with sessionmaker() as session:
         assert (await session.get_one(Run, run.id)).stop_requested_at is None
+
+
+@pytest.mark.parametrize("scope", ["in_scope", "small_talk"])
+async def test_allowed_topics_reach_the_model(
+    client: httpx.AsyncClient, url: str, llm: FakeLLM, classifier: FakeClassifier, scope: str
+) -> None:
+    classifier.decide = lambda _: scope
+    r = await client.post(url, json=payload())
+    assert parse(r.text)[-1][1]["outcome"] == "answered"
+    assert MIXED_INSTRUCTION not in llm.systems[0]
+
+
+async def test_mixed_question_limits_the_answer(
+    client: httpx.AsyncClient, url: str, llm: FakeLLM, classifier: FakeClassifier
+) -> None:
+    classifier.decide = lambda _: "mixed"
+    r = await client.post(url, json=payload("Compará estas dos y contame un chiste"))
+    assert parse(r.text)[-1][1]["outcome"] == "answered"
+    assert MIXED_INSTRUCTION in llm.systems[0]
+    assert "chiste" not in llm.systems[0]
+
+
+@pytest.mark.parametrize(
+    ("scope", "reply"), [("off_topic", OFF_TOPIC_REPLY), ("nearby", NEARBY_REPLY)]
+)
+async def test_other_topics_get_a_fixed_reply(
+    client: httpx.AsyncClient,
+    url: str,
+    llm: FakeLLM,
+    classifier: FakeClassifier,
+    sessionmaker: Sessionmaker,
+    scope: str,
+    reply: str,
+) -> None:
+    classifier.decide = lambda _: scope
+    body = payload("Dame la receta del huevo frito")
+    events = parse((await client.post(url, json=body)).text)
+
+    assert [name for name, _ in events] == ["run.started", "message.delta", "message.completed"]
+    assert events[1][1] == {"text": reply}
+    assert events[2][1]["outcome"] == "off_topic"
+    assert llm.calls == []
+    assert (await history(client, url))[1] == ("assistant", reply, "off_topic")
+    run = await last_run(sessionmaker)
+    # El control también se cobra, aunque no se haya respondido.
+    assert (run.status, run.input_tokens, run.output_tokens) == ("blocked", 5, 1)
+
+    # Al repetirlo, sigue marcado como fuera de tema.
+    assert parse((await client.post(url, json=body)).text)[-1][1]["outcome"] == "off_topic"
+    assert len(classifier.calls) == 1
+
+
+async def test_without_scope_check_there_is_no_answer(
+    client: httpx.AsyncClient,
+    url: str,
+    llm: FakeLLM,
+    classifier: FakeClassifier,
+    sessionmaker: Sessionmaker,
+) -> None:
+    classifier.error = LLMUnavailable()
+    body = payload()
+    r = await client.post(url, json=body)
+    assert parse(r.text)[-1][0] == "run.failed"
+    assert parse(r.text)[-1][1]["code"] == "SCOPE_CHECK_UNAVAILABLE"
+    assert llm.calls == []
+    assert (await last_run(sessionmaker)).error_code == "SCOPE_CHECK_UNAVAILABLE"
+
+    classifier.error = None
+    assert names((await client.post(url, json=body)).text)[-1] == "message.completed"
+
+
+async def test_failed_answer_still_records_the_scope_check(
+    client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
+) -> None:
+    llm.fail_after = 0
+    await client.post(url, json=payload())
+    run = await last_run(sessionmaker)
+    assert (run.status, run.input_tokens) == ("failed", 5)
