@@ -4,9 +4,9 @@ Backend de Moto Copilot, un chat especializado en motos que ayuda a elegir cuál
 
 El proyecto también es una muestra de AI Engineering: RAG, agentes, tools, MCP, fallback de modelos y evaluaciones con números.
 
-![Prototipo del chat: rivales de la Himalayan 450, con gráficos y fuentes](docs/design/prototipo/img/chat.png)
+![Pantalla de inicio de Moto Copilot, con preguntas para comparar, elegir y mantener una moto](docs/img/inicio.png)
 
-*Captura del prototipo. Los valores técnicos son de ejemplo.*
+*Así se ve hoy, con el front de [`moto-copilot-web`](https://github.com/AguusGlz/moto-copilot-web). Los gráficos y las fuentes todavía están en el [prototipo](docs/design/prototipo/img/chat.png).*
 
 ## Estado
 
@@ -21,6 +21,8 @@ Hace falta [Docker](https://docs.docker.com/get-started/get-docker/). No se nece
 ```bash
 docker compose up --build
 ```
+
+Para usarla desde el chat, hay que levantar también el [front](https://github.com/AguusGlz/moto-copilot-web#cómo-levantarlo).
 
 La API queda en <http://localhost:8000>. En [/health](http://localhost:8000/health) se ve si responde junto con la base, y en [/docs](http://localhost:8000/docs), sus endpoints.
 
