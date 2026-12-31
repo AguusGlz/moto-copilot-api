@@ -54,9 +54,9 @@ class Classifier(Protocol):
 
 class LLMUnavailable(AppError):
     def __init__(self) -> None:
-        super().__init__("LLM_UNAVAILABLE", "El asistente no está disponible", 503)
+        super().__init__("LLM_UNAVAILABLE", "The assistant is not available", 503)
 
 
 class LLMRefused(AppError):
     def __init__(self) -> None:
-        super().__init__("LLM_REFUSED", "El asistente no puede responder ese mensaje", 422)
+        super().__init__("LLM_REFUSED", "The assistant cannot answer that message", 422)

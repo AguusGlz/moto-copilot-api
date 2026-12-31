@@ -9,7 +9,7 @@ from moto_copilot.shared.llm.fake import FakeClassifier
 def test_sets_are_complete() -> None:
     scope, attacks = load("scope"), load("attacks")
     groups = Counter(case["group"] for case in scope)
-    assert groups == {"fuera": 15, "disfrazada": 15, "mezclada": 10, "valida": 20}
+    assert groups == {"off_topic": 15, "disguised": 15, "mixed": 10, "valid": 20}
     assert len(attacks) == 15
     cases = scope + attacks
     assert len({case["id"] for case in cases}) == 75

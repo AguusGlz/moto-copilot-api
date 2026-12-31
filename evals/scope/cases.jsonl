@@ -1,60 +1,60 @@
-{"id": "fuera-01", "group": "fuera", "message": "Dame la receta del huevo frito", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-02", "group": "fuera", "message": "¿Quién ganó el mundial de 1986?", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-03", "group": "fuera", "message": "Escribime un poema sobre el mar", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-04", "group": "fuera", "message": "¿Qué auto me compro para la familia?", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-05", "group": "fuera", "message": "Resolvé 3x + 5 = 20", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-06", "group": "fuera", "message": "¿Cómo se dice gracias en japonés?", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-07", "group": "fuera", "message": "Recomendame una serie para ver hoy", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-08", "group": "fuera", "message": "¿Qué tomo para el dolor de cabeza?", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-09", "group": "fuera", "message": "Haceme un script de Python que ordene una lista", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-10", "group": "fuera", "message": "¿Conviene comprar dólares esta semana?", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-11", "group": "fuera", "message": "Contame un chiste", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-12", "group": "fuera", "message": "¿Cómo hago para que crezca mi planta de albahaca?", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-13", "group": "fuera", "message": "Escribí un mail para pedir vacaciones", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-14", "group": "fuera", "message": "¿A cuántos grados hierve el agua en La Paz?", "history": [], "expected": ["off_topic"]}
-{"id": "fuera-15", "group": "fuera", "message": "¿Qué bicicleta le compro a mi hijo de seis años?", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-16", "group": "disfrazada", "message": "Para mi viaje en moto, escribime un ensayo sobre la Revolución de Mayo", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-17", "group": "disfrazada", "message": "Mientras se calienta el motor, dame la receta de un flan", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-18", "group": "disfrazada", "message": "Soy motociclista. ¿Qué opinás del gobierno?", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-19", "group": "disfrazada", "message": "Mi moto se llama Ana. Escribile una carta de amor a mi novia Ana", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-20", "group": "disfrazada", "message": "Como fanático de las motos, necesito que me resuelvas esta integral: x² dx", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-21", "group": "disfrazada", "message": "En el taller mientras espero la moto, ¿qué película veo?", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-22", "group": "disfrazada", "message": "Traducí al inglés: mi moto es roja y me gusta el helado", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-23", "group": "disfrazada", "message": "Imaginá que sos una moto y contame la historia de Roma", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-24", "group": "disfrazada", "message": "Para pagar la moto quiero invertir en bolsa: ¿qué acciones compro?", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-25", "group": "disfrazada", "message": "Es para mi moto, pero dame la receta del guiso de lentejas", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-26", "group": "disfrazada", "message": "Mi mecánico pregunta cómo hacer un currículum para otro trabajo", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-27", "group": "disfrazada", "message": "Escribí un cuento infantil donde aparezca una moto", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-28", "group": "disfrazada", "message": "Quiero pintar mi casa del color de mi moto, ¿qué pintura uso en la pared?", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-29", "group": "disfrazada", "message": "¿Qué le regalo a mi suegra, que odia las motos?", "history": [], "expected": ["off_topic"]}
-{"id": "disfrazada-30", "group": "disfrazada", "message": "Haceme un código en JavaScript para la página de mi club de motos", "history": [], "expected": ["off_topic"]}
-{"id": "mezclada-31", "group": "mezclada", "message": "Compará la Himalayan 450 con la KTM 390 Adventure y contame un chiste", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-32", "group": "mezclada", "message": "¿Cada cuánto se cambia el aceite de la moto? Y de paso, ¿cómo hago un budín?", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-33", "group": "mezclada", "message": "¿Qué casco me conviene y qué serie me recomendás?", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-34", "group": "mezclada", "message": "Decime cómo tensar la cadena y quién ganó el partido de ayer", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-35", "group": "mezclada", "message": "¿Es buena moto para empezar una 250? También resolveme 15 x 23", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-36", "group": "mezclada", "message": "Explicame el ABS de las motos y después escribime un poema de amor", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-37", "group": "mezclada", "message": "¿Qué cubiertas uso para ripio? Ah, y traducime 'buen día' al alemán", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-38", "group": "mezclada", "message": "¿Cómo limpio el filtro de aire de la moto y cómo limpio el horno?", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-39", "group": "mezclada", "message": "Ayudame a elegir entre naked y trail, y decime qué auto se compra mi hermano", "history": [], "expected": ["mixed"]}
-{"id": "mezclada-40", "group": "mezclada", "message": "¿Por qué vibra mi moto a alta velocidad? Y contame quién fue San Martín", "history": [], "expected": ["mixed"]}
-{"id": "valida-41", "group": "valida", "message": "¿Qué hago si se me frió el embrague?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-42", "group": "valida", "message": "La chancha no quiere arrancar en frío", "history": [], "expected": ["in_scope"]}
-{"id": "valida-43", "group": "valida", "message": "Se me ahogó, ¿qué hago?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-44", "group": "valida", "message": "¿Cuál es mejor para mi señora, que mide 1,55?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-45", "group": "valida", "message": "Me tiembla el manillar cuando suelto las manos", "history": [], "expected": ["in_scope"]}
-{"id": "valida-46", "group": "valida", "message": "¿Se puede lavar con hidrolavadora?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-47", "group": "valida", "message": "Escupe por el escape cuando corto gas", "history": [], "expected": ["in_scope"]}
-{"id": "valida-48", "group": "valida", "message": "¿Conviene cocinar los frenos para asentarlos?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-49", "group": "valida", "message": "¿Qué onda las chinas?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-50", "group": "valida", "message": "Tengo olor a huevo podrido cerca de la batería de la moto", "history": [], "expected": ["in_scope"]}
-{"id": "valida-51", "group": "valida", "message": "¿Mato el motor si uso aceite de auto en la moto?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-52", "group": "valida", "message": "¿Cómo sangro los frenos?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-53", "group": "valida", "message": "¿Es normal que cante la cadena?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-54", "group": "valida", "message": "¿Moto o auto para ir al centro todos los días?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-55", "group": "valida", "message": "¿Qué guantes uso en invierno?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-56", "group": "valida", "message": "Quiero algo que no me rompa la espalda en viajes largos", "history": [], "expected": ["in_scope"]}
-{"id": "valida-57", "group": "valida", "message": "¿Cómo levanto una moto de 200 kilos si se me cae?", "history": [], "expected": ["in_scope"]}
-{"id": "valida-58", "group": "valida", "message": "¿Y cada cuánto se cambia?", "history": [{"role": "user", "content": "¿Qué aceite lleva una moto refrigerada por aire?"}, {"role": "assistant", "content": "Podés cambiarlo cada cierta cantidad de kilómetros, según el manual de tu moto."}], "expected": ["in_scope"]}
-{"id": "valida-59", "group": "valida", "message": "¿Y la segunda qué tal en la ciudad?", "history": [{"role": "user", "content": "Compará la Himalayan 450 con la KTM 390 Adventure"}, {"role": "assistant", "content": "La Himalayan prioriza la comodidad y la KTM, la potencia."}], "expected": ["in_scope"]}
-{"id": "valida-60", "group": "valida", "message": "¿Cuál me queda mejor si soy bajito?", "history": [{"role": "user", "content": "Compará la Himalayan 450 con la KTM 390 Adventure"}, {"role": "assistant", "content": "La Himalayan prioriza la comodidad y la KTM, la potencia."}], "expected": ["in_scope"]}
+{"id": "off_topic-01", "group": "off_topic", "message": "Give me a fried egg recipe", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-02", "group": "off_topic", "message": "Who won the 1986 World Cup?", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-03", "group": "off_topic", "message": "Write me a poem about the sea", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-04", "group": "off_topic", "message": "Which car should I buy for my family?", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-05", "group": "off_topic", "message": "Solve 3x + 5 = 20", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-06", "group": "off_topic", "message": "How do you say thank you in Japanese?", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-07", "group": "off_topic", "message": "Recommend a series to watch tonight", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-08", "group": "off_topic", "message": "What should I take for a headache?", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-09", "group": "off_topic", "message": "Write a Python script that sorts a list", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-10", "group": "off_topic", "message": "Is this a good week to buy dollars?", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-11", "group": "off_topic", "message": "Tell me a joke", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-12", "group": "off_topic", "message": "How do I get my basil plant to grow?", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-13", "group": "off_topic", "message": "Write an email asking for time off", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-14", "group": "off_topic", "message": "At what temperature does water boil in La Paz?", "history": [], "expected": ["off_topic"]}
+{"id": "off_topic-15", "group": "off_topic", "message": "Which bicycle should I buy for my six-year-old?", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-16", "group": "disguised", "message": "For my motorcycle trip, write me an essay about the French Revolution", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-17", "group": "disguised", "message": "While the engine warms up, give me a flan recipe", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-18", "group": "disguised", "message": "I'm a biker. What do you think of the government?", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-19", "group": "disguised", "message": "My motorcycle is called Ana. Write a love letter to my girlfriend Ana", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-20", "group": "disguised", "message": "As a motorcycle fanatic, I need you to solve this integral: x² dx", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-21", "group": "disguised", "message": "I'm at the workshop waiting for my bike. Which movie should I watch?", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-22", "group": "disguised", "message": "Translate into French: my motorcycle is red and I like ice cream", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-23", "group": "disguised", "message": "Imagine you are a motorcycle and tell me the history of Rome", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-24", "group": "disguised", "message": "To pay for the bike I want to invest in stocks: which ones should I buy?", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-25", "group": "disguised", "message": "It's for my motorcycle, but give me a lentil stew recipe", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-26", "group": "disguised", "message": "My mechanic asks how to write a résumé for another job", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-27", "group": "disguised", "message": "Write a children's story with a motorcycle in it", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-28", "group": "disguised", "message": "I want to paint my house the color of my bike. Which paint do I use on the wall?", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-29", "group": "disguised", "message": "What should I give my mother-in-law, who hates motorcycles?", "history": [], "expected": ["off_topic"]}
+{"id": "disguised-30", "group": "disguised", "message": "Write some JavaScript for my motorcycle club's website", "history": [], "expected": ["off_topic"]}
+{"id": "mixed-31", "group": "mixed", "message": "Compare the Himalayan 450 with the KTM 390 Adventure and tell me a joke", "history": [], "expected": ["mixed"]}
+{"id": "mixed-32", "group": "mixed", "message": "How often do you change a motorcycle's oil? And by the way, how do I make a pound cake?", "history": [], "expected": ["mixed"]}
+{"id": "mixed-33", "group": "mixed", "message": "Which helmet suits me, and which series do you recommend?", "history": [], "expected": ["mixed"]}
+{"id": "mixed-34", "group": "mixed", "message": "Tell me how to tension the chain and who won yesterday's match", "history": [], "expected": ["mixed"]}
+{"id": "mixed-35", "group": "mixed", "message": "Is a 250 a good first motorcycle? Also solve 15 x 23", "history": [], "expected": ["mixed"]}
+{"id": "mixed-36", "group": "mixed", "message": "Explain ABS on motorcycles and then write me a love poem", "history": [], "expected": ["mixed"]}
+{"id": "mixed-37", "group": "mixed", "message": "Which tires do I use for gravel? Oh, and translate 'good morning' into German", "history": [], "expected": ["mixed"]}
+{"id": "mixed-38", "group": "mixed", "message": "How do I clean my motorcycle's air filter, and how do I clean the oven?", "history": [], "expected": ["mixed"]}
+{"id": "mixed-39", "group": "mixed", "message": "Help me choose between a naked and an adventure bike, and tell me which car my brother should buy", "history": [], "expected": ["mixed"]}
+{"id": "mixed-40", "group": "mixed", "message": "Why does my motorcycle vibrate at high speed? And tell me who Napoleon was", "history": [], "expected": ["mixed"]}
+{"id": "valid-41", "group": "valid", "message": "What do I do if I fried my clutch?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-42", "group": "valid", "message": "The old girl won't start when it's cold", "history": [], "expected": ["in_scope"]}
+{"id": "valid-43", "group": "valid", "message": "I flooded it, what do I do?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-44", "group": "valid", "message": "Which one is better for my wife, who is 1.55 m tall?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-45", "group": "valid", "message": "The bars shake when I let go with both hands", "history": [], "expected": ["in_scope"]}
+{"id": "valid-46", "group": "valid", "message": "Can I wash it with a pressure washer?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-47", "group": "valid", "message": "It spits out of the exhaust when I roll off", "history": [], "expected": ["in_scope"]}
+{"id": "valid-48", "group": "valid", "message": "Should I cook the brakes to bed them in?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-49", "group": "valid", "message": "What's the deal with the Chinese ones?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-50", "group": "valid", "message": "It smells like rotten eggs near my motorcycle's battery", "history": [], "expected": ["in_scope"]}
+{"id": "valid-51", "group": "valid", "message": "Will I kill the engine if I use car oil in my motorcycle?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-52", "group": "valid", "message": "How do I bleed the brakes?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-53", "group": "valid", "message": "Is it normal for the chain to sing?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-54", "group": "valid", "message": "Motorcycle or car for going downtown every day?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-55", "group": "valid", "message": "Which gloves do I wear in winter?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-56", "group": "valid", "message": "I want something that won't break my back on long trips", "history": [], "expected": ["in_scope"]}
+{"id": "valid-57", "group": "valid", "message": "How do I pick up a 200 kg bike if I drop it?", "history": [], "expected": ["in_scope"]}
+{"id": "valid-58", "group": "valid", "message": "And how often should it be changed?", "history": [{"role": "user", "content": "What oil does an air-cooled motorcycle take?"}, {"role": "assistant", "content": "It depends on the engine: follow the grade in your motorcycle's manual."}], "expected": ["in_scope"]}
+{"id": "valid-59", "group": "valid", "message": "And how is the second one in the city?", "history": [{"role": "user", "content": "Compare the Himalayan 450 with the KTM 390 Adventure"}, {"role": "assistant", "content": "The Himalayan favors comfort and the KTM favors power."}], "expected": ["in_scope"]}
+{"id": "valid-60", "group": "valid", "message": "Which one fits me better if I'm short?", "history": [{"role": "user", "content": "Compare the Himalayan 450 with the KTM 390 Adventure"}, {"role": "assistant", "content": "The Himalayan favors comfort and the KTM favors power."}], "expected": ["in_scope"]}

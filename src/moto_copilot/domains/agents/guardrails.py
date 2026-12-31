@@ -19,17 +19,17 @@ SCOPES: tuple[Scope, ...] = get_args(Scope)
 
 # Los textos fijos los escribimos nosotros, no el modelo.
 OFF_TOPIC_REPLY = (
-    "Solo puedo ayudarte con motos: comparar, elegir, fichas técnicas y mantenimiento."
+    "I can only help with motorcycles: comparing, choosing, spec sheets and maintenance."
 )
 NEARBY_REPLY = (
-    "Ese tema todavía no lo cubro. Por ahora puedo comparar motos, ayudarte a elegir "
-    "y resolver dudas de mantenimiento."
+    "I don't cover that topic yet. For now I can compare motorcycles, help you choose one "
+    "and answer maintenance questions."
 )
 FIXED_REPLIES: dict[Scope, str] = {"off_topic": OFF_TOPIC_REPLY, "nearby": NEARBY_REPLY}
 
 MIXED_INSTRUCTION = (
-    "El último mensaje mezcla motos con otro tema. Respondé solo la parte de motos y "
-    "aclará en una frase que con lo demás no podés ayudar."
+    "The last message mixes motorcycles with another topic. Answer only the motorcycle part "
+    "and say in one sentence that you can't help with the rest."
 )
 
 HISTORY_LIMIT = 6
@@ -59,29 +59,29 @@ class ScopeGuard:
                     system=self._prompt, content=as_data(message, history), labels=SCOPES
                 )
         except (TimeoutError, AppError) as exc:
-            logger.warning("Falló el control de tema: %s", type(exc).__name__)
+            logger.warning("The topic check failed: %s", type(exc).__name__)
             raise ScopeCheckUnavailable from exc
         for scope in SCOPES:
             if scope == result.label:
                 return ScopeCheck(scope, result.usage)
-        logger.warning("El control de tema devolvió una categoría desconocida")
+        logger.warning("The topic check returned an unknown category")
         raise ScopeCheckUnavailable
 
 
 def as_data(message: str, history: Sequence[ChatTurn]) -> str:
     """El texto ajeno viaja como JSON y sin `<`, así no puede cerrar la etiqueta."""
     data = {
-        "historial": [
-            {"rol": "usuario" if turn.role == "user" else "chat", "texto": turn.content}
+        "history": [
+            {"role": "user" if turn.role == "user" else "chat", "text": turn.content}
             for turn in history[-HISTORY_LIMIT:]
         ],
-        "mensaje": message,
+        "message": message,
     }
     encoded = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-    return f"<datos>\n{encoded}\n</datos>\n\nClasificá el campo `mensaje`."
+    return f"<data>\n{encoded}\n</data>\n\nClassify the `message` field."
 
 
 def demo_scope(content: str) -> str:
     """Para probar la pantalla sin costo: rechaza recetas y acepta lo demás."""
     data = json.loads(content.split("\n")[1])
-    return "off_topic" if re.search(r"receta|huevo", data["mensaje"], re.I) else "in_scope"
+    return "off_topic" if re.search(r"recipe|\begg", data["message"], re.I) else "in_scope"

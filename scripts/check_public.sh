@@ -13,18 +13,18 @@ report() {
 
 # Solo se muestra el nombre del archivo, para no copiar la clave en el registro de CI.
 keys=$(git grep -lIE 'sk-ant-[A-Za-z0-9]|gh[pousr]_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9]|-----BEGIN [A-Z ]*PRIVATE KEY' || true)
-[ -z "$keys" ] || report "hay algo con forma de clave en" "$keys"
+[ -z "$keys" ] || report "something shaped like a key was found in" "$keys"
 
 emails=$(git grep -nIoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' \
   | grep -vE '@(example\.(com|org)|users\.noreply\.github\.com)$' || true)
-[ -z "$emails" ] || report "hay emails que no son de ejemplo" "$emails"
+[ -z "$emails" ] || report "found emails that are not examples" "$emails"
 
 # Todas las dependencias tienen que salir del registro público de Python.
 if [ -f uv.lock ]; then
   hosts=$(grep -oE 'https?://[^/"]+' uv.lock | sort -u \
     | grep -vxE 'https://(pypi\.org|files\.pythonhosted\.org)' || true)
-  [ -z "$hosts" ] || report "uv.lock usa registros que no son públicos" "$hosts"
+  [ -z "$hosts" ] || report "uv.lock uses registries that are not public" "$hosts"
 fi
 
-[ "$failed" -eq 0 ] && echo "OK: no hay claves, emails reales ni registros internos."
+[ "$failed" -eq 0 ] && echo "OK: no keys, real emails or internal registries."
 exit "$failed"

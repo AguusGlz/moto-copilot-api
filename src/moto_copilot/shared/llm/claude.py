@@ -52,13 +52,13 @@ class ClaudeLLM:
                 message = await stream.get_final_message()
         # El SDK ya reintentó lo que se podía y traduce los errores de red.
         except AnthropicError as exc:
-            logger.warning("Claude no respondió: %s", type(exc).__name__, exc_info=exc)
+            logger.warning("Claude did not answer: %s", type(exc).__name__, exc_info=exc)
             raise LLMUnavailable from exc
 
         if message.stop_reason == "refusal":
             raise LLMRefused
         if message.stop_reason is None:
-            logger.warning("La respuesta de Claude terminó sin cierre")
+            logger.warning("Claude's answer ended without closing")
             raise LLMUnavailable
         yield Completed(self.model, message.usage.input_tokens, message.usage.output_tokens)
 
@@ -89,7 +89,7 @@ class ClaudeClassifier:
                 },
             )
         except AnthropicError as exc:
-            logger.warning("Claude no clasificó: %s", type(exc).__name__, exc_info=exc)
+            logger.warning("Claude did not classify: %s", type(exc).__name__, exc_info=exc)
             raise LLMUnavailable from exc
 
         if message.stop_reason == "refusal":
@@ -98,10 +98,10 @@ class ClaudeClassifier:
         try:
             label = json.loads(text)["label"]
         except (ValueError, KeyError, TypeError) as exc:
-            logger.warning("Clasificación inválida, stop_reason=%s", message.stop_reason)
+            logger.warning("Invalid classification, stop_reason=%s", message.stop_reason)
             raise LLMUnavailable from exc
         if message.stop_reason != "end_turn" or label not in labels:
-            logger.warning("Clasificación inválida, stop_reason=%s", message.stop_reason)
+            logger.warning("Invalid classification, stop_reason=%s", message.stop_reason)
             raise LLMUnavailable
         usage = Completed(self.model, message.usage.input_tokens, message.usage.output_tokens)
         return Classified(label, usage)

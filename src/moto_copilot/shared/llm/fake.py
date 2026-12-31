@@ -12,8 +12,8 @@ from moto_copilot.shared.llm.port import (
 DEMO_CHUNKS = [
     f"{word} "
     for word in (
-        "Esta es una respuesta simulada, sin costo. Para hablar con el asistente real "
-        "hay que configurar LLM_PROVIDER=claude."
+        "This is a simulated answer, at no cost. To talk to the real assistant, "
+        "set LLM_PROVIDER=claude."
     ).split()
 ]
 

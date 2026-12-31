@@ -143,7 +143,7 @@
         },
         "responses": {
           "200": {
-            "description": "Un evento SSE por cada avance",
+            "description": "One SSE event per step",
             "content": {
               "text/event-stream": {
                 "schema": {

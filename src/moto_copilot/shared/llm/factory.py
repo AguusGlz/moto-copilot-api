@@ -28,12 +28,12 @@ def create_classifier(settings: Settings) -> ClaudeClassifier:
 # primera respuesta.
 def require_price(variable: str, model: str) -> None:
     if model not in PRICES:
-        raise ValueError(f"{variable} sin precio cargado: {model}")
+        raise ValueError(f"{variable} has no price set: {model}")
 
 
 def create_client(settings: Settings) -> AsyncAnthropic:
     if settings.anthropic_api_key is None or not settings.anthropic_api_key.get_secret_value():
-        raise ValueError("LLM_PROVIDER=claude necesita ANTHROPIC_API_KEY")
+        raise ValueError("LLM_PROVIDER=claude needs ANTHROPIC_API_KEY")
     return AsyncAnthropic(
         api_key=settings.anthropic_api_key.get_secret_value(), timeout=TIMEOUT_SECONDS
     )
