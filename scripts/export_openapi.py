@@ -26,7 +26,7 @@ def main() -> int:
         return 0
     if TARGET.exists() and TARGET.read_text(encoding="utf-8") == schema:
         return 0
-    print("openapi.json está desactualizado: uv run python scripts/export_openapi.py")
+    print("openapi.json is out of date: uv run python scripts/export_openapi.py")
     return 1
 
 

@@ -9,7 +9,7 @@ from moto_copilot.domains.chat.models import MessageStatus, Role
 
 def reject_null_character(value: str) -> str:
     if "\x00" in value:
-        raise ValueError("El texto tiene un carácter que no se puede guardar")
+        raise ValueError("The text has a character that cannot be stored")
     return value
 
 

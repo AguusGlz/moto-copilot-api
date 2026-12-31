@@ -16,8 +16,8 @@ from moto_copilot.shared.http.request_id import get_request_id
 logger = logging.getLogger(__name__)
 
 HTTP_TITLES = {
-    404: "Recurso no encontrado",
-    405: "Método no permitido",
+    404: "Resource not found",
+    405: "Method not allowed",
 }
 
 
@@ -33,7 +33,7 @@ class AppError(Exception):
 
 class StorageUnavailable(AppError):
     def __init__(self) -> None:
-        super().__init__("STORAGE_UNAVAILABLE", "Base de datos no disponible", 503)
+        super().__init__("STORAGE_UNAVAILABLE", "Database not available", 503)
 
 
 def problem_response(
@@ -70,7 +70,7 @@ async def handle_http_exception(request: Request, exc: Exception) -> JSONRespons
     return problem_response(
         request,
         code=HTTPStatus(exc.status_code).name,
-        title=HTTP_TITLES.get(exc.status_code, "No se pudo completar el pedido"),
+        title=HTTP_TITLES.get(exc.status_code, "The request could not be completed"),
         status=exc.status_code,
         headers=exc.headers,
     )
@@ -85,7 +85,7 @@ async def handle_validation_error(request: Request, exc: Exception) -> JSONRespo
         for e in exc.errors()
     ]
     return problem_response(
-        request, code="VALIDATION_ERROR", title="Datos inválidos", status=422, errors=errors
+        request, code="VALIDATION_ERROR", title="Invalid data", status=422, errors=errors
     )
 
 
@@ -115,12 +115,12 @@ class UnexpectedErrorMiddleware:
             await self.app(scope, receive, track_start)
         except Exception:
             request = Request(scope)
-            logger.exception("Error inesperado, request_id=%s", get_request_id(request))
+            logger.exception("Unexpected error, request_id=%s", get_request_id(request))
             if started:
                 # Ya no se puede cambiar el estado: el servidor corta la conexión.
                 raise
             response = problem_response(
-                request, code="INTERNAL_ERROR", title="Ocurrió un error inesperado", status=500
+                request, code="INTERNAL_ERROR", title="An unexpected error occurred", status=500
             )
             await response(scope, receive, send)
 

@@ -153,7 +153,7 @@ class ChatService:
                 code = exc.code
             else:
                 code = "INTERNAL_ERROR"
-                logger.exception("Error al responder, request_id=%s", self._request_id)
+                logger.exception("Error while answering, request_id=%s", self._request_id)
             with anyio.CancelScope(shield=True):
                 await self._fail(run_id, code, spent)
             yield RunFailed(code=code, request_id=self._request_id)
@@ -204,7 +204,9 @@ class ChatService:
                     requested = await ChatRepository(session).stop_requested(run_id)
             except Exception:
                 # Una falla pasajera de la base no corta la respuesta.
-                logger.warning("No se pudo consultar si detener, run_id=%s", run_id, exc_info=True)
+                logger.warning(
+                    "Could not check for a stop request, run_id=%s", run_id, exc_info=True
+                )
                 continue
             if requested:
                 inbox.put_nowait(StopRequested())
@@ -278,7 +280,7 @@ class ChatService:
                     )
                     await repository.touch_conversation(conversation_id)
         except Exception:
-            logger.exception("No se pudo guardar la respuesta detenida, run_id=%s", run_id)
+            logger.exception("Could not save the stopped answer, run_id=%s", run_id)
 
     async def _fail(self, run_id: UUID, code: str, spent: Sequence[Completed]) -> None:
         try:
@@ -288,7 +290,7 @@ class ChatService:
                 )
         except Exception:
             # El cliente se entera igual, y el `run` se libera solo a los minutos.
-            logger.exception("No se pudo cerrar el run_id=%s", run_id)
+            logger.exception("Could not close run_id=%s", run_id)
 
 
 def total_usage(spent: Sequence[Completed]) -> Usage | None:

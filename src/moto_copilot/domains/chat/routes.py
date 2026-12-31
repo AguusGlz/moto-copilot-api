@@ -77,7 +77,7 @@ async def list_messages(
     "/{conversation_id}/messages",
     status_code=200,
     response_class=EventStreamResponse,
-    responses={200: {"model": Event, "description": "Un evento SSE por cada avance"}},
+    responses={200: {"model": Event, "description": "One SSE event per step"}},
 )
 async def send_message(
     conversation_id: UUID, body: SendMessage, user_id: UserId, service: Service

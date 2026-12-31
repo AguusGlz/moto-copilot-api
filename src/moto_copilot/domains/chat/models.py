@@ -21,7 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from moto_copilot.shared.db.base import Base
 
 LOCAL_USER_ID = UUID("00000000-0000-0000-0000-000000000001")
-DEFAULT_TITLE = "Nueva conversación"
+DEFAULT_TITLE = "New conversation"
 
 Role = Literal["user", "assistant"]
 MessageStatus = Literal["complete", "stopped", "off_topic"]

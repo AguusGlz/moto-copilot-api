@@ -26,7 +26,7 @@ def database_url() -> str:
     url = os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DATABASE_URL)
     name = make_url(url).database or ""
     if not name.endswith("_test"):
-        pytest.exit(f"TEST_DATABASE_URL debe apuntar a una base *_test, no a {name!r}")
+        pytest.exit(f"TEST_DATABASE_URL must point to a *_test database, not {name!r}")
 
     config = Config(ROOT / "alembic.ini")
     config.attributes["database_url"] = url
@@ -60,7 +60,7 @@ async def sessionmaker(database_url: str) -> AsyncIterator[async_sessionmaker[As
 
 @pytest.fixture
 def llm() -> FakeLLM:
-    return FakeLLM(["Depende ", "del ", "uso."])
+    return FakeLLM(["It depends ", "on ", "use."])
 
 
 @pytest.fixture

@@ -87,7 +87,7 @@ async def evaluate(guard: ScopeGuard, cases: Sequence[dict[str, Any]]) -> list[R
 async def main() -> int:
     settings = Settings()
     if settings.llm_provider != "claude":
-        print("Hace falta LLM_PROVIDER=claude y ANTHROPIC_API_KEY. Tiene costo.")
+        print("LLM_PROVIDER=claude and ANTHROPIC_API_KEY are required. It costs money.")
         return 2
     guard = create_scope_guard(settings)
     results = await evaluate(guard, [case for name in SETS for case in load(name)])

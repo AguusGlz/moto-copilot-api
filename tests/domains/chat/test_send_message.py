@@ -37,7 +37,7 @@ def names(body: str) -> list[str]:
     return [name for name, _ in parse(body)]
 
 
-def payload(content: str = "¿Qué moto me conviene?", **values: object) -> dict[str, object]:
+def payload(content: str = "Which motorcycle suits me?", **values: object) -> dict[str, object]:
     return {"client_message_id": str(uuid4()), "agent": "auto", "content": content, **values}
 
 
@@ -91,7 +91,7 @@ async def test_accepts_the_longest_content(client: httpx.AsyncClient, url: str) 
 
 
 async def test_rejects_other_agents(client: httpx.AsyncClient, url: str) -> None:
-    r = await client.post(url, json=payload(agent="mecanico"))
+    r = await client.post(url, json=payload(agent="mechanic"))
     assert (r.status_code, r.json()["code"]) == (422, "AGENT_NOT_AVAILABLE")
 
 
@@ -103,7 +103,7 @@ async def test_missing_conversation(client: httpx.AsyncClient, url: str) -> None
 async def test_answers_and_saves(
     client: httpx.AsyncClient, url: str, sessionmaker: Sessionmaker
 ) -> None:
-    question = "¿Qué moto me conviene para viajar por la ruta todos los fines de semana?"
+    question = "Which motorcycle suits me for riding on the highway every single weekend?"
     r = await client.post(url, json=payload(question))
 
     assert r.headers["content-type"].startswith("text/event-stream")
@@ -123,7 +123,7 @@ async def test_answers_and_saves(
     }
     assert await history(client, url) == [
         ("user", question, "complete"),
-        ("assistant", "Depende del uso.", "complete"),
+        ("assistant", "It depends on use.", "complete"),
     ]
     run = await last_run(sessionmaker)
     assert run.id == UUID(events[0][1]["run_id"])
@@ -134,9 +134,9 @@ async def test_answers_and_saves(
 
 
 async def test_only_the_first_message_sets_the_title(client: httpx.AsyncClient, url: str) -> None:
-    await client.post(url, json=payload("Primera"))
-    await client.post(url, json=payload("Segunda"))
-    assert (await client.get("/v1/conversations")).json()[0]["title"] == "Primera"
+    await client.post(url, json=payload("First"))
+    await client.post(url, json=payload("Second"))
+    assert (await client.get("/v1/conversations")).json()[0]["title"] == "First"
 
 
 async def test_repeated_message_returns_the_saved_answer(
@@ -146,7 +146,7 @@ async def test_repeated_message_returns_the_saved_answer(
     first = parse((await client.post(url, json=body)).text)
     second = parse((await client.post(url, json=body)).text)
 
-    assert second == [first[0], ("message.delta", {"text": "Depende del uso."}), first[-1]]
+    assert second == [first[0], ("message.delta", {"text": "It depends on use."}), first[-1]]
     assert len(llm.calls) == 1
     assert len(await history(client, url)) == 2
 
@@ -155,14 +155,14 @@ async def test_failure_while_answering(
     client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
 ) -> None:
     llm.fail_after = 1
-    body = payload("Hola")
+    body = payload("Hello")
     r = await client.post(url, json=body)
 
     assert parse(r.text)[-1] == (
         "run.failed",
         {"code": "LLM_UNAVAILABLE", "request_id": r.headers["X-Request-ID"]},
     )
-    assert await history(client, url) == [("user", "Hola", "complete")]
+    assert await history(client, url) == [("user", "Hello", "complete")]
     run = await last_run(sessionmaker)
     assert (run.status, run.error_code) == ("failed", "LLM_UNAVAILABLE")
 
@@ -225,9 +225,9 @@ async def test_model_gets_the_last_messages(
         repository = ChatRepository(session)
         for i in range(1, 31):
             await repository.add_message(conversation_id, "user" if i % 2 else "assistant", f"m{i}")
-    await client.post(url, json=payload("nuevo"))
+    await client.post(url, json=payload("new"))
     turns = llm.calls[0]
-    assert [t.content for t in turns] == [f"m{i}" for i in range(11, 31)] + ["nuevo"]
+    assert [t.content for t in turns] == [f"m{i}" for i in range(11, 31)] + ["new"]
     assert turns[0] == ChatTurn("user", "m11")
 
 
@@ -239,7 +239,7 @@ async def test_history_never_starts_with_the_assistant(
         repository = ChatRepository(session)
         for i in range(1, 30):
             await repository.add_message(conversation_id, "user" if i % 2 else "assistant", f"m{i}")
-    await client.post(url, json=payload("nuevo"))
+    await client.post(url, json=payload("new"))
     assert llm.calls[0][0] == ChatTurn("user", "m11")
 
 
@@ -258,9 +258,9 @@ async def test_disconnection_keeps_what_was_written(
     live_client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
 ) -> None:
     # Con esta demora, el tercer fragmento no llega antes del corte.
-    llm.chunks = ["Uno ", "dos ", "tres"]
+    llm.chunks = ["One ", "two ", "three"]
     llm.delay = 0.3
-    body = payload("Hola")
+    body = payload("Hello")
     received = ""
     async with live_client.stream("POST", url, json=body) as stream:
         async for chunk in stream.aiter_text():
@@ -269,8 +269,8 @@ async def test_disconnection_keeps_what_was_written(
                 break
     await wait_for_run(sessionmaker, "stopped")
     assert await history(live_client, url) == [
-        ("user", "Hola", "complete"),
-        ("assistant", "Uno dos ", "stopped"),
+        ("user", "Hello", "complete"),
+        ("assistant", "One two ", "stopped"),
     ]
 
     llm.delay = 0
@@ -278,8 +278,8 @@ async def test_disconnection_keeps_what_was_written(
     r = await live_client.post(url, json=body)
     assert names(r.text)[-1] == "message.completed"
     assert await history(live_client, url) == [
-        ("user", "Hola", "complete"),
-        ("assistant", "Uno dos tres", "complete"),
+        ("user", "Hello", "complete"),
+        ("assistant", "One two three", "complete"),
     ]
 
 
@@ -287,14 +287,14 @@ async def test_disconnection_before_any_text(
     live_client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
 ) -> None:
     llm.delay = 60
-    body = payload("Hola")
+    body = payload("Hello")
     async with live_client.stream("POST", url, json=body):
         pass
     await wait_for_run(sessionmaker, "stopped")
-    assert await history(live_client, url) == [("user", "Hola", "complete")]
+    assert await history(live_client, url) == [("user", "Hello", "complete")]
 
     llm.delay = 0
-    assert names((await live_client.post(url, json=payload("Otra"))).text)[-1] == (
+    assert names((await live_client.post(url, json=payload("Another"))).text)[-1] == (
         "message.completed"
     )
     # La conversación ya siguió: no se responde un mensaje viejo fuera de orden.
@@ -306,9 +306,9 @@ async def test_stop_works_without_closing_the_connection(
     live_client: httpx.AsyncClient, url: str, llm: FakeLLM
 ) -> None:
     """Un proxy puede mantener abierta la conexión aunque el usuario se haya ido."""
-    llm.chunks = ["Uno ", *["más "] * 100]
+    llm.chunks = ["One ", *["more "] * 100]
     llm.delay = 0.1
-    body = payload("Hola")
+    body = payload("Hello")
     async with live_client.stream("POST", url, json=body) as stream:
         lines = stream.aiter_lines()
         async for line in lines:
@@ -320,14 +320,14 @@ async def test_stop_works_without_closing_the_connection(
         assert r.status_code == 204
         # Al volver ya está guardada y se puede seguir.
         _, answer = await history(live_client, url)
-        assert answer[1].startswith("Uno ")
+        assert answer[1].startswith("One ")
         assert answer[2] == "stopped"
         rest = [line async for line in lines]
     assert "event: message.completed" not in rest
     assert "event: run.failed" not in rest
 
-    llm.chunks, llm.delay = ["Listo"], 0
-    r = await live_client.post(url, json=payload("Otra"))
+    llm.chunks, llm.delay = ["Done"], 0
+    r = await live_client.post(url, json=payload("Another"))
     assert names(r.text)[-1] == "message.completed"
 
 
@@ -335,19 +335,19 @@ async def test_stop_before_any_text(
     live_client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
 ) -> None:
     llm.delay = 60
-    body = payload("Hola")
+    body = payload("Hello")
     async with live_client.stream("POST", url, json=body) as stream:
         await live_client.post(f"{url}/stop", json={"client_message_id": body["client_message_id"]})
         assert (await last_run(sessionmaker)).status == "stopped"
         await stream.aread()
-    assert await history(live_client, url) == [("user", "Hola", "complete")]
+    assert await history(live_client, url) == [("user", "Hello", "complete")]
 
 
 async def test_stop_that_arrives_before_the_message(
     client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
 ) -> None:
     llm.delay = 60
-    body = payload("Hola")
+    body = payload("Hello")
     stop = asyncio.create_task(
         client.post(f"{url}/stop", json={"client_message_id": body["client_message_id"]})
     )
@@ -358,11 +358,11 @@ async def test_stop_that_arrives_before_the_message(
 
 
 async def test_stop_after_the_answer_changes_nothing(client: httpx.AsyncClient, url: str) -> None:
-    body = payload("Hola")
+    body = payload("Hello")
     await client.post(url, json=body)
     r = await client.post(f"{url}/stop", json={"client_message_id": body["client_message_id"]})
     assert r.status_code == 204
-    assert (await history(client, url))[1] == ("assistant", "Depende del uso.", "complete")
+    assert (await history(client, url))[1] == ("assistant", "It depends on use.", "complete")
 
 
 async def test_stop_in_a_missing_conversation(client: httpx.AsyncClient, url: str) -> None:
@@ -375,9 +375,9 @@ async def test_stop_in_a_missing_conversation(client: httpx.AsyncClient, url: st
 async def test_stop_does_not_touch_a_later_answer(
     client: httpx.AsyncClient, url: str, sessionmaker: Sessionmaker
 ) -> None:
-    old = payload("Vieja")
+    old = payload("Old")
     await client.post(url, json=old)
-    await client.post(url, json=payload("Nueva"))
+    await client.post(url, json=payload("New"))
     conversation_id = UUID(url.split("/")[3])
     async with sessionmaker.begin() as session:
         run = await ChatRepository(session).start_run(conversation_id, "fake")
@@ -400,10 +400,10 @@ async def test_mixed_question_limits_the_answer(
     client: httpx.AsyncClient, url: str, llm: FakeLLM, classifier: FakeClassifier
 ) -> None:
     classifier.decide = lambda _: "mixed"
-    r = await client.post(url, json=payload("Compará estas dos y contame un chiste"))
+    r = await client.post(url, json=payload("Compare these two and tell me a joke"))
     assert parse(r.text)[-1][1]["outcome"] == "answered"
     assert MIXED_INSTRUCTION in llm.systems[0]
-    assert "chiste" not in llm.systems[0]
+    assert "joke" not in llm.systems[0]
 
 
 @pytest.mark.parametrize(
@@ -419,7 +419,7 @@ async def test_other_topics_get_a_fixed_reply(
     reply: str,
 ) -> None:
     classifier.decide = lambda _: scope
-    body = payload("Dame la receta del huevo frito")
+    body = payload("Give me a fried egg recipe")
     events = parse((await client.post(url, json=body)).text)
 
     assert [name for name, _ in events] == ["run.started", "message.delta", "message.completed"]
