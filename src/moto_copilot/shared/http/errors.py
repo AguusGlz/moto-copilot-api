@@ -1,4 +1,4 @@
-"""Errores con el formato Problem Details (RFC 9457)."""
+"""Errors in the Problem Details format (RFC 9457)."""
 
 import logging
 from collections.abc import Mapping
@@ -22,7 +22,7 @@ HTTP_TITLES = {
 
 
 class AppError(Exception):
-    """Base de todos los errores propios."""
+    """Base of all our own errors."""
 
     def __init__(self, code: str, title: str, status: int) -> None:
         super().__init__(title)
@@ -78,8 +78,8 @@ async def handle_http_exception(request: Request, exc: Exception) -> JSONRespons
 
 async def handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)  # noqa: S101
-    # El primer elemento de `loc` es el origen (body, path, query). No se
-    # devuelve el valor recibido, que puede tener datos del usuario.
+    # The first element of `loc` is the source (body, path, query). The
+    # received value is not returned, since it may hold user data.
     errors = [
         {"field": ".".join(str(part) for part in e["loc"][1:]), "message": e["msg"]}
         for e in exc.errors()
@@ -90,10 +90,10 @@ async def handle_validation_error(request: Request, exc: Exception) -> JSONRespo
 
 
 class UnexpectedErrorMiddleware:
-    """Convierte un error no previsto en un 500 sin detalles internos.
+    """Turns an unforeseen error into a 500 without internal details.
 
-    Va dentro de `RequestIdMiddleware`. Un handler de `Exception` no alcanza:
-    Starlette lo ejecuta por fuera de los middlewares y perdería el encabezado.
+    It goes inside `RequestIdMiddleware`. A handler for `Exception` is not enough:
+    Starlette runs it outside the middlewares and the header would be lost.
     """
 
     def __init__(self, app: ASGIApp) -> None:
@@ -117,7 +117,7 @@ class UnexpectedErrorMiddleware:
             request = Request(scope)
             logger.exception("Unexpected error, request_id=%s", get_request_id(request))
             if started:
-                # Ya no se puede cambiar el estado: el servidor corta la conexión.
+                # The status can no longer change: the server closes the connection.
                 raise
             response = problem_response(
                 request, code="INTERNAL_ERROR", title="An unexpected error occurred", status=500

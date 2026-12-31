@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
 
-# Incluye lo que el modelo razona antes de contestar.
+# Includes the model's reasoning before it answers.
 MAX_TOKENS = 16_000
 CLASSIFY_MAX_TOKENS = 2_000
 
@@ -50,7 +50,7 @@ class ClaudeLLM:
                 async for text in stream.text_stream:
                     yield TextDelta(text)
                 message = await stream.get_final_message()
-        # El SDK ya reintentó lo que se podía y traduce los errores de red.
+        # The SDK has already retried what it could, and translates network errors.
         except AnthropicError as exc:
             logger.warning("Claude did not answer: %s", type(exc).__name__, exc_info=exc)
             raise LLMUnavailable from exc
@@ -64,7 +64,7 @@ class ClaudeLLM:
 
 
 class ClaudeClassifier:
-    """Elige una etiqueta con una respuesta estructurada."""
+    """Picks a label with a structured answer."""
 
     def __init__(self, client: AsyncAnthropic, *, model: str) -> None:
         self._client = client

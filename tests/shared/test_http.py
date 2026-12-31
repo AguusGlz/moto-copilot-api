@@ -36,7 +36,7 @@ async def test_unexpected_error_hides_details(
         r = await client_with_broken_route.get("/boom")
     assert r.status_code == 500
     assert r.json()["code"] == "INTERNAL_ERROR" and "secret" not in r.text
-    # El detalle queda en el registro, y se encuentra con el request_id.
+    # The detail stays in the log and can be found with the request_id.
     assert r.json()["request_id"] == r.headers["x-request-id"]
     assert r.headers["x-request-id"] in caplog.text and "secret" in caplog.text
 

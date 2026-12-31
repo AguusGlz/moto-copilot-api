@@ -19,7 +19,7 @@ DEMO_CHUNKS = [
 
 
 class FakeLLM:
-    """Responde siempre lo mismo. Sirve para los tests y para desarrollar sin costo."""
+    """Always answers the same. Used in tests and for developing at no cost."""
 
     model = "fake"
 
@@ -46,7 +46,7 @@ class FakeLLM:
 
 
 class FakeClassifier:
-    """Clasifica con una función, sin llamar a ningún modelo."""
+    """Classifies with a function, without calling any model."""
 
     model = "fake"
 

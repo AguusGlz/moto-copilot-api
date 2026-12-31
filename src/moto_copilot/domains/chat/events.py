@@ -1,4 +1,4 @@
-"""Eventos que recibe el front mientras se genera una respuesta."""
+"""Events the front end receives while an answer is generated."""
 
 from typing import ClassVar, Literal
 from uuid import UUID
@@ -22,7 +22,7 @@ class MessageCompleted(BaseModel):
     event: ClassVar = "message.completed"
     message_id: UUID
     outcome: Outcome
-    # Vacío hasta que el asistente consulte fuentes.
+    # Empty until the assistant looks up sources.
     sources: list[str] = []
 
 
@@ -36,5 +36,5 @@ Event = RunStarted | MessageDelta | MessageCompleted | RunFailed
 
 
 def encode(event: Event) -> str:
-    # El JSON no tiene saltos de línea, así que siempre entra en un solo `data`.
+    # The JSON has no line breaks, so it always fits in a single `data`.
     return f"event: {event.event}\ndata: {event.model_dump_json()}\n\n"

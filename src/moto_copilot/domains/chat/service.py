@@ -35,12 +35,12 @@ logger = logging.getLogger(__name__)
 
 TITLE_LENGTH = 60
 
-# Menos que `STALE_RUN_AFTER`: una respuesta viva nunca se toma por colgada.
+# Less than `STALE_RUN_AFTER`: a live answer is never taken for a hanging one.
 ANSWER_TIMEOUT_SECONDS = 240
 
-# Cada cuánto se mira si pidieron detener la respuesta.
+# How often to check whether a stop was requested.
 STOP_POLL_SECONDS = 0.5
-# Cuánto espera quien pide detener a que se guarde lo escrito.
+# How long a stop request waits for the text so far to be saved.
 STOP_WAIT_SECONDS = 5
 
 
@@ -56,15 +56,15 @@ class AlreadyAnswered:
 
 
 class StopRequested(Exception):
-    """Pidieron detener la respuesta."""
+    """The answer was asked to stop."""
 
 
-# Lo que recibe quien responde. `None` marca el final y una excepción, un corte.
+# What the answering loop receives. `None` marks the end and an exception, a cut.
 Inbox = asyncio.Queue[ScopeCheck | TextDelta | Completed | Exception | None]
 
 
 class ChatService:
-    """Responde un mensaje. No ocupa una conexión a la base mientras el modelo escribe."""
+    """Answers a message. Holds no database connection while the model writes."""
 
     def __init__(
         self,
@@ -84,10 +84,10 @@ class ChatService:
     async def send(
         self, conversation_id: UUID, user_id: UUID, client_message_id: UUID, content: str
     ) -> AsyncGenerator[Event]:
-        """Los errores previos al primer evento se lanzan; los demás son `RunFailed`.
+        """Errors before the first event are raised; the rest are `RunFailed`.
 
-        Quien lo consume debe cerrarlo con `aclose()`: si queda por la mitad, ahí
-        se guarda lo que se llegó a escribir.
+        The consumer must close it with `aclose()`: if it is left halfway, that is
+        when the text written so far is saved.
         """
         begun = await self._begin(conversation_id, user_id, client_message_id, content)
         if isinstance(begun, AlreadyAnswered):
@@ -99,7 +99,7 @@ class ChatService:
 
         run_id = begun.run_id
         written: list[str] = []
-        # Cada consulta a un modelo se cobra, aunque la respuesta no se complete.
+        # Every model call is charged, even if the answer is not completed.
         spent: list[Completed] = []
         blocked = False
         inbox: Inbox = asyncio.Queue()
@@ -134,7 +134,7 @@ class ChatService:
             text = "".join(written)
             if not (answered or blocked) or not text.strip():
                 raise LLMUnavailable
-            # Ya está completa: se guarda aunque el cliente se vaya justo ahora.
+            # It is complete: save it even if the client leaves right now.
             with anyio.CancelScope(shield=True):
                 message = await self._complete(
                     conversation_id, run_id, text, spent, blocked=blocked
@@ -161,7 +161,7 @@ class ChatService:
             await cancel_all(tasks)
 
     async def stop(self, conversation_id: UUID, user_id: UUID, client_message_id: UUID) -> None:
-        """Pide detener la respuesta y espera a que quien la escribe la guarde."""
+        """Asks to stop the answer and waits for whoever writes it to save it."""
         deadline = asyncio.get_running_loop().time() + STOP_WAIT_SECONDS
         while True:
             async with open_session(self._sessionmaker) as session:
@@ -169,7 +169,7 @@ class ChatService:
                 if await repository.get_conversation(conversation_id, user_id) is None:
                     raise ConversationNotFound
                 exchange = await repository.find_exchange(conversation_id, client_message_id)
-                # Sin el mensaje, el envío todavía está en camino: hay que esperarlo.
+                # Without the message, the send is still on its way: wait for it.
                 if exchange:
                     superseded = any(message.role == "user" for message in exchange[1:])
                     if superseded or not await repository.request_stop(conversation_id):
@@ -203,7 +203,7 @@ class ChatService:
                 async with open_session(self._sessionmaker) as session:
                     requested = await ChatRepository(session).stop_requested(run_id)
             except Exception:
-                # Una falla pasajera de la base no corta la respuesta.
+                # A passing database failure does not cut the answer.
                 logger.warning(
                     "Could not check for a stop request, run_id=%s", run_id, exc_info=True
                 )
@@ -227,7 +227,7 @@ class ChatService:
 
             run = await repository.start_run(conversation_id, self._llm.model)
             if exchange:
-                # Reintento de un mensaje que quedó sin respuesta o con una cortada.
+                # Retry of a message left without an answer or with a cut one.
                 if len(exchange) > (1 if answer is None else 2):
                     raise MessageSuperseded
                 if answer is not None:
@@ -257,7 +257,7 @@ class ChatService:
         async with open_session(self._sessionmaker) as session:
             repository = ChatRepository(session)
             if not await repository.finish_run(run_id, run_status, total_usage(spent)):
-                # Otro pedido lo dio por colgado y la conversación ya siguió.
+                # Another request took it for hanging and the conversation moved on.
                 raise LLMUnavailable
             message = await repository.add_message(
                 conversation_id, "assistant", text, status=status, run_id=run_id
@@ -289,7 +289,7 @@ class ChatService:
                     run_id, "failed", total_usage(spent), error_code=code
                 )
         except Exception:
-            # El cliente se entera igual, y el `run` se libera solo a los minutos.
+            # The client finds out anyway, and the `run` is released after a few minutes.
             logger.exception("Could not close run_id=%s", run_id)
 
 

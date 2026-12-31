@@ -68,7 +68,7 @@ async def url(sessionmaker: Sessionmaker) -> str:
 
 @pytest.fixture
 async def live_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
-    """Cliente contra un servidor real: el simulado junta toda la respuesta."""
+    """Client against a real server: the simulated one bunches up the whole answer."""
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning"))
     task = asyncio.create_task(server.serve())
     while not server.started:
@@ -166,7 +166,7 @@ async def test_failure_while_answering(
     run = await last_run(sessionmaker)
     assert (run.status, run.error_code) == ("failed", "LLM_UNAVAILABLE")
 
-    # Reintentar el mismo mensaje lo responde sin duplicarlo.
+    # Retrying the same message answers it without duplicating it.
     llm.fail_after = None
     assert names((await client.post(url, json=body)).text)[-1] == "message.completed"
     assert [role for role, _, _ in await history(client, url)] == ["user", "assistant"]
@@ -257,7 +257,7 @@ async def test_only_one_answer_at_a_time(
 async def test_disconnection_keeps_what_was_written(
     live_client: httpx.AsyncClient, url: str, llm: FakeLLM, sessionmaker: Sessionmaker
 ) -> None:
-    # Con esta demora, el tercer fragmento no llega antes del corte.
+    # With this delay, the third chunk does not arrive before the cut.
     llm.chunks = ["One ", "two ", "three"]
     llm.delay = 0.3
     body = payload("Hello")
@@ -274,7 +274,7 @@ async def test_disconnection_keeps_what_was_written(
     ]
 
     llm.delay = 0
-    # Reintentar el mismo mensaje reemplaza la respuesta cortada.
+    # Retrying the same message replaces the cut answer.
     r = await live_client.post(url, json=body)
     assert names(r.text)[-1] == "message.completed"
     assert await history(live_client, url) == [
@@ -297,7 +297,7 @@ async def test_disconnection_before_any_text(
     assert names((await live_client.post(url, json=payload("Another"))).text)[-1] == (
         "message.completed"
     )
-    # La conversación ya siguió: no se responde un mensaje viejo fuera de orden.
+    # The conversation moved on: an old message is not answered out of order.
     r = await live_client.post(url, json=body)
     assert (r.status_code, r.json()["code"]) == (409, "MESSAGE_SUPERSEDED")
 
@@ -305,7 +305,7 @@ async def test_disconnection_before_any_text(
 async def test_stop_works_without_closing_the_connection(
     live_client: httpx.AsyncClient, url: str, llm: FakeLLM
 ) -> None:
-    """Un proxy puede mantener abierta la conexión aunque el usuario se haya ido."""
+    """A proxy can keep the connection open even after the user has left."""
     llm.chunks = ["One ", *["more "] * 100]
     llm.delay = 0.1
     body = payload("Hello")
@@ -318,7 +318,7 @@ async def test_stop_works_without_closing_the_connection(
             f"{url}/stop", json={"client_message_id": body["client_message_id"]}
         )
         assert r.status_code == 204
-        # Al volver ya está guardada y se puede seguir.
+        # When it returns, the answer is saved and the chat can go on.
         _, answer = await history(live_client, url)
         assert answer[1].startswith("One ")
         assert answer[2] == "stopped"
@@ -428,10 +428,10 @@ async def test_other_topics_get_a_fixed_reply(
     assert llm.calls == []
     assert (await history(client, url))[1] == ("assistant", reply, "off_topic")
     run = await last_run(sessionmaker)
-    # El control también se cobra, aunque no se haya respondido.
+    # The check is charged too, even if there was no answer.
     assert (run.status, run.input_tokens, run.output_tokens) == ("blocked", 5, 1)
 
-    # Al repetirlo, sigue marcado como fuera de tema.
+    # When repeated, it is still marked as off topic.
     assert parse((await client.post(url, json=body)).text)[-1][1]["outcome"] == "off_topic"
     assert len(classifier.calls) == 1
 

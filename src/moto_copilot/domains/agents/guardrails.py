@@ -1,4 +1,4 @@
-"""Control de tema: qué mensajes responde el asistente."""
+"""Topic check: which messages the assistant answers."""
 
 import asyncio
 import json
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 Scope = Literal["in_scope", "small_talk", "nearby", "mixed", "off_topic"]
 SCOPES: tuple[Scope, ...] = get_args(Scope)
 
-# Los textos fijos los escribimos nosotros, no el modelo.
+# We write the fixed texts, not the model.
 OFF_TOPIC_REPLY = (
     "I can only help with motorcycles: comparing, choosing, spec sheets and maintenance."
 )
@@ -52,7 +52,7 @@ class ScopeGuard:
         return self._classifier.model
 
     async def check(self, message: str, history: Sequence[ChatTurn]) -> ScopeCheck:
-        """Ante cualquier falla lanza `ScopeCheckUnavailable`: sin control no se responde."""
+        """On any failure raises `ScopeCheckUnavailable`: without a check, no answer."""
         try:
             async with asyncio.timeout(TIMEOUT_SECONDS):
                 result = await self._classifier.classify(
@@ -69,7 +69,7 @@ class ScopeGuard:
 
 
 def as_data(message: str, history: Sequence[ChatTurn]) -> str:
-    """El texto ajeno viaja como JSON y sin `<`, así no puede cerrar la etiqueta."""
+    """Outside text travels as JSON and without `<`, so it cannot close the tag."""
     data = {
         "history": [
             {"role": "user" if turn.role == "user" else "chat", "text": turn.content}
@@ -82,6 +82,6 @@ def as_data(message: str, history: Sequence[ChatTurn]) -> str:
 
 
 def demo_scope(content: str) -> str:
-    """Para probar la pantalla sin costo: rechaza recetas y acepta lo demás."""
+    """For trying the screen at no cost: rejects recipes and accepts the rest."""
     data = json.loads(content.split("\n")[1])
     return "off_topic" if re.search(r"recipe|\begg", data["message"], re.I) else "in_scope"

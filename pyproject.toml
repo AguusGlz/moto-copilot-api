@@ -1,7 +1,7 @@
 [project]
 name = "moto-copilot-api"
 version = "0.1.0"
-description = "Backend de Moto Copilot, un chat especializado en motos"
+description = "Back end of Moto Copilot, a chat that specializes in motorcycles"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

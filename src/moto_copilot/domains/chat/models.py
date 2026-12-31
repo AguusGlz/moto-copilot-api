@@ -47,7 +47,7 @@ class Conversation(Base):
 
 
 class Run(Base):
-    """Cada intento de responder, con su modelo, consumo y resultado."""
+    """Each attempt to answer, with its model, usage and result."""
 
     __tablename__ = "runs"
     __table_args__ = (
@@ -55,7 +55,7 @@ class Run(Base):
             "status IN ('running', 'completed', 'stopped', 'failed', 'blocked')",
             name="ck_runs_status",
         ),
-        # La base garantiza una sola respuesta en curso por conversación.
+        # The database guarantees a single answer in progress per conversation.
         Index(
             "uq_runs_conversation_id_running",
             "conversation_id",
@@ -76,7 +76,7 @@ class Run(Base):
     error_code: Mapped[str | None] = mapped_column(Text)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # Quien responde puede estar en otro proceso: se entera por la base.
+    # The answer may be running in another process: it finds out through the database.
     stop_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -94,12 +94,12 @@ class Message(Base):
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    # Orden de llegada. La fecha no alcanza: dos mensajes pueden compartirla.
+    # Arrival order. The date is not enough: two messages can share it.
     position: Mapped[int] = mapped_column(BigInteger, Identity(always=True))
     conversation_id: Mapped[UUID] = mapped_column(
         ForeignKey("conversations.id", ondelete="CASCADE")
     )
-    # Solo en las respuestas: qué intento la escribió.
+    # Only on answers: which attempt wrote it.
     run_id: Mapped[UUID | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"))
     role: Mapped[Role] = mapped_column(Text)
     content: Mapped[str] = mapped_column(Text)

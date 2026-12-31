@@ -17,7 +17,7 @@ class AgentNotAvailable(AppError):
 
 
 class MessageSuperseded(AppError):
-    """Se reintenta un mensaje sin respuesta cuando la conversación ya siguió."""
+    """An unanswered message is retried after the conversation has moved on."""
 
     def __init__(self) -> None:
         super().__init__("MESSAGE_SUPERSEDED", "The conversation has already moved on", 409)
