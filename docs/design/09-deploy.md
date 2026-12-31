@@ -33,7 +33,7 @@ Por eso la app guarda lo suyo, sin sumar otra herramienta:
 - Una función de Python admite hasta 500 MB. El modelo de embeddings local no entra, así que ahí se usaría uno por API.
 - El registry se arma con cada instancia nueva. Un MCP lento demora la primera respuesta.
 - El front reenvía los pedidos al back para compartir dominio, así funciona la cookie de sesión. Ese reenvío espera 120 segundos como máximo. En una prueba corta, los eventos llegaron uno por uno; falta probar una respuesta larga.
-- Vercel no avisa a la función cuando el usuario detiene la respuesta, salvo que se active `supportsCancellation` en `vercel.json`. Sin eso, la respuesta se genera y se guarda completa. La documentación solo lo menciona para TypeScript, pero se probó y funciona en Python si se llama directo a la API. A través del reenvío del front, el aviso no llega: queda por resolver.
+- Vercel no avisa a la función cuando el usuario detiene la respuesta, salvo que se active `supportsCancellation` en `vercel.json`. Sin eso, la respuesta se genera y se guarda completa. La documentación solo lo menciona para TypeScript, pero se probó y funciona en Python si se llama directo a la API. A través del reenvío del front, el aviso no llega: por eso el front también lo pide con `POST /v1/conversations/{id}/messages/stop`, que queda anotado en la base y lo ve la función que está respondiendo.
 - El gasto se limita en dos lugares: por usuario en la app y por mes en la cuenta de Claude.
 Límites consultados en la documentación de Vercel en diciembre de 2026.
 Antes de publicar falta comparar costos y revisar los términos del plan gratuito.

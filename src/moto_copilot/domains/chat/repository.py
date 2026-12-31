@@ -169,3 +169,17 @@ class ChatRepository:
             .returning(Run.id)
         )
         return finished is not None
+
+    async def request_stop(self, conversation_id: UUID) -> bool:
+        """Pide detener la respuesta en curso. Devuelve `False` si no hay ninguna."""
+        requested = await self._session.scalar(
+            update(Run)
+            .where(Run.conversation_id == conversation_id, Run.status == "running")
+            .values(stop_requested_at=func.coalesce(Run.stop_requested_at, func.now()))
+            .returning(Run.id)
+        )
+        return requested is not None
+
+    async def stop_requested(self, run_id: UUID) -> bool:
+        query = select(Run.id).where(Run.id == run_id, Run.stop_requested_at.is_not(None))
+        return await self._session.scalar(query) is not None

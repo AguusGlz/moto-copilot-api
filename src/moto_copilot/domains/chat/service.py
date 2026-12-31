@@ -31,6 +31,11 @@ TITLE_LENGTH = 60
 # Menos que `STALE_RUN_AFTER`: una respuesta viva nunca se toma por colgada.
 ANSWER_TIMEOUT_SECONDS = 240
 
+# Cada cuánto se mira si pidieron detener la respuesta.
+STOP_POLL_SECONDS = 0.5
+# Cuánto espera quien pide detener a que se guarde lo escrito.
+STOP_WAIT_SECONDS = 5
+
 
 @dataclass(frozen=True)
 class Started:
@@ -41,6 +46,14 @@ class Started:
 @dataclass(frozen=True)
 class AlreadyAnswered:
     answer: Message
+
+
+class StopRequested(Exception):
+    """Pidieron detener la respuesta."""
+
+
+# Lo que recibe quien responde. `None` marca el final y una excepción, un corte.
+Inbox = asyncio.Queue[TextDelta | Completed | Exception | None]
 
 
 class ChatService:
@@ -77,24 +90,31 @@ class ChatService:
 
         run_id = begun.run_id
         written: list[str] = []
+        inbox: Inbox = asyncio.Queue()
+        tasks: list[asyncio.Task[None]] = []
         try:
             yield RunStarted(run_id=run_id)
             usage: Completed | None = None
-            async with aclosing(self._llm.stream(system=self._system, turns=begun.turns)) as stream:
-                deadline = asyncio.get_running_loop().time() + ANSWER_TIMEOUT_SECONDS
-                while True:
-                    try:
-                        async with asyncio.timeout_at(deadline):
-                            item = await anext(stream, None)
-                    except TimeoutError as exc:
-                        raise LLMUnavailable from exc
-                    if item is None:
-                        break
-                    if isinstance(item, TextDelta):
-                        written.append(item.text)
-                        yield MessageDelta(text=item.text)
-                    else:
-                        usage = item
+            deadline = asyncio.get_running_loop().time() + ANSWER_TIMEOUT_SECONDS
+            tasks = [
+                asyncio.create_task(self._generate(begun.turns, inbox)),
+                asyncio.create_task(self._watch_stop(run_id, inbox)),
+            ]
+            while True:
+                try:
+                    async with asyncio.timeout_at(deadline):
+                        item = await inbox.get()
+                except TimeoutError as exc:
+                    raise LLMUnavailable from exc
+                if item is None:
+                    break
+                if isinstance(item, Exception):
+                    raise item
+                if isinstance(item, TextDelta):
+                    written.append(item.text)
+                    yield MessageDelta(text=item.text)
+                else:
+                    usage = item
             text = "".join(written)
             if usage is None or not text.strip():
                 raise LLMUnavailable
@@ -106,6 +126,10 @@ class ChatService:
             with anyio.CancelScope(shield=True):
                 await self._stop(conversation_id, run_id, "".join(written))
             raise
+        except StopRequested:
+            with anyio.CancelScope(shield=True):
+                await cancel_all(tasks)
+                await self._stop(conversation_id, run_id, "".join(written))
         except Exception as exc:
             if isinstance(exc, AppError):
                 code = exc.code
@@ -115,6 +139,49 @@ class ChatService:
             with anyio.CancelScope(shield=True):
                 await self._fail(run_id, code)
             yield RunFailed(code=code, request_id=self._request_id)
+        finally:
+            await cancel_all(tasks)
+
+    async def stop(self, conversation_id: UUID, user_id: UUID, client_message_id: UUID) -> None:
+        """Pide detener la respuesta y espera a que quien la escribe la guarde."""
+        deadline = asyncio.get_running_loop().time() + STOP_WAIT_SECONDS
+        while True:
+            async with open_session(self._sessionmaker) as session:
+                repository = ChatRepository(session)
+                if await repository.get_conversation(conversation_id, user_id) is None:
+                    raise ConversationNotFound
+                exchange = await repository.find_exchange(conversation_id, client_message_id)
+                # Sin el mensaje, el envío todavía está en camino: hay que esperarlo.
+                if exchange:
+                    superseded = any(message.role == "user" for message in exchange[1:])
+                    if superseded or not await repository.request_stop(conversation_id):
+                        return
+            if asyncio.get_running_loop().time() > deadline:
+                return
+            await asyncio.sleep(0.1)
+
+    async def _generate(self, turns: list[ChatTurn], inbox: Inbox) -> None:
+        try:
+            async with aclosing(self._llm.stream(system=self._system, turns=turns)) as stream:
+                async for item in stream:
+                    inbox.put_nowait(item)
+            inbox.put_nowait(None)
+        except Exception as exc:
+            inbox.put_nowait(exc)
+
+    async def _watch_stop(self, run_id: UUID, inbox: Inbox) -> None:
+        while True:
+            await asyncio.sleep(STOP_POLL_SECONDS)
+            try:
+                async with open_session(self._sessionmaker) as session:
+                    requested = await ChatRepository(session).stop_requested(run_id)
+            except Exception:
+                # Una falla pasajera de la base no corta la respuesta.
+                logger.warning("No se pudo consultar si detener, run_id=%s", run_id, exc_info=True)
+                continue
+            if requested:
+                inbox.put_nowait(StopRequested())
+                return
 
     async def _begin(
         self, conversation_id: UUID, user_id: UUID, client_message_id: UUID, content: str
@@ -185,6 +252,14 @@ class ChatService:
         except Exception:
             # El cliente se entera igual, y el `run` se libera solo a los minutos.
             logger.exception("No se pudo cerrar el run_id=%s", run_id)
+
+
+async def cancel_all(tasks: Sequence[asyncio.Task[None]]) -> None:
+    for task in tasks:
+        task.cancel()
+    if tasks:
+        with anyio.CancelScope(shield=True):
+            await asyncio.wait(tasks)
 
 
 def find_answer(exchange: Sequence[Message]) -> Message | None:
