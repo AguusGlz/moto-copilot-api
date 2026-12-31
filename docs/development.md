@@ -23,7 +23,7 @@ The code was written with [Claude Code](https://claude.com/claude-code), an AI c
 | December 31 | Topic check | [PR 6](https://github.com/AguusGlz/moto-copilot-api/pull/6) | [PR 5](https://github.com/AguusGlz/moto-copilot-web/pull/5) |
 | December 31 | Delivery 1 reaches `master` | [PR 7](https://github.com/AguusGlz/moto-copilot-api/pull/7) | [PR 6](https://github.com/AguusGlz/moto-copilot-web/pull/6) |
 
-The project was built in Spanish and moved to English on December 31, 2026. That is why older commits and some PR titles are in Spanish.
+The project was built in Spanish and moved to English on December 31, 2026. That is why older commits are in Spanish. The PR descriptions were translated afterwards.
 
 ## Decisions that shaped it
 
