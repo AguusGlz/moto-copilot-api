@@ -8,7 +8,7 @@ The project is also a showcase of AI engineering, built in the open one small PR
 
 ![Moto Copilot's home screen, with questions to compare, choose and maintain a motorcycle](docs/img/home.png)
 
-**New here?** Read [how it was built](docs/development.md), then the [vision](docs/design/01-vision.md).
+**New here?** Read [how it was built](docs/development.md), then the [design doc](https://docs.google.com/document/d/1CA-de64H1Xc7pgjYtFURMt8uGjAdCJBoKN-Uu71LUlE/edit), or its [version in this repo](docs/design/01-vision.md).
 
 ## Where it stands
 
