@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moto Copilot prototype</title>
+<meta name="claude:search" content="Clickable prototype of Moto Copilot, a chat about motorcycles. Covers Google sign-in, waiting account, user approval, home, an answer with radar, bars and sources, a recommendation, routing details, an unsure router, maintenance with a citation, comparison and profile. Interface mockup with a petrol-blue sidebar and red accent.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0d1c1f);--ink:light-dark(#14201f,#e9f0ef);--soft:light-dark(#566463,#9db0ae);
+--line:light-dark(#dbe2e1,#274045);--panel:light-dark(#f3f6f5,#132a2e);--side:light-dark(#12373d,#08272c);
+--red:light-dark(#d63a17,#ff7352);--redbg:light-dark(#fdeae5,#43201a);--ok:light-dark(#0b6b58,#63d0b6);--warn:light-dark(#8a5300,#f1b65c);--warnbg:light-dark(#fff1d9,#3b2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:8px;min-height:44px;padding:0 14px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+p{margin:0 0 12px}
+#demo{display:flex;gap:2px;align-items:center;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line);padding:4px 12px;font-size:14px;flex:none}
+#demo span{color:var(--soft);flex:none;margin-right:8px}
+#demo a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px}
+#demo a[aria-current]{background:var(--ink);color:var(--bg)}
+.shot #demo{display:none}
+#app{flex:1;display:grid;grid-template-columns:244px minmax(0,1fr) auto;min-height:0;position:relative}
+#side{background:var(--side);color:#e8f1f0;padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+#side h1{font-size:25px;padding:0 10px 14px}
+#side button{text-align:left;color:#e8f1f0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side button:hover,#side button.on{background:#ffffff1c}
+#side .new{background:#fff;color:#12373d;font-weight:600;margin-bottom:12px}
+#side .new:hover{background:#dfeceb}
+#side small{padding:10px 14px 2px;color:#a9c4c2;font-size:14px}
+#side .end{margin-top:auto}
+main{display:flex;flex-direction:column;min-height:0}
+#top{display:flex;align-items:center;gap:8px;padding:8px 24px;border-bottom:1px solid var(--line);min-height:60px}
+#top h2{font-size:21px;flex:1}
+.menu{display:none}
+#view{flex:1;overflow:auto;padding:28px 24px}
+.col{max-width:760px;margin:auto}
+.me{background:var(--panel);border-radius:14px 14px 4px 14px;padding:12px 16px;margin:0 0 26px auto;width:fit-content;max-width:85%}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px}
+.who b{font:700 19px "Barlow Semi Condensed",sans-serif}
+.why{color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);padding:0 6px;font-size:15px}
+.why:hover{color:var(--ink)}
+.steps{color:var(--soft);font-size:15px;margin-bottom:14px}
+.cite{min-height:0;padding:0 6px;border-radius:5px;background:var(--redbg);color:var(--red);font-weight:600;font-size:14px;line-height:22px}
+.scroll{overflow-x:auto;margin:6px 0 14px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 14px;border-top:1px solid var(--line);white-space:nowrap}
+thead th{border:0;background:var(--panel);font-family:"Barlow Semi Condensed",sans-serif;font-size:17px}
+tbody th{font-weight:500;color:var(--soft);position:sticky;left:0;background:var(--bg)}
+.tag{display:inline-block;font-size:14px;border-radius:5px;padding:1px 8px;background:var(--warnbg);color:var(--warn);font-weight:500}
+.none{color:var(--soft);font-style:italic}
+.viz{--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--c:light-dark(#00b894,#00a888);border:1px solid var(--line);border-radius:14px;padding:16px;margin:6px 0 14px}
+.a{--k:var(--a)}.b{--k:var(--b)}.c{--k:var(--c)}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--k);margin-right:8px}
+.chips,.cats{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);font-weight:500}.chips [aria-pressed=false]{color:var(--soft);text-decoration:line-through}.chips [aria-pressed=false] .sw{opacity:.25}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:8px}.two svg{width:100%;height:auto;overflow:visible}
+.grid{fill:none;stroke:var(--line)}.grid.sel{stroke:var(--ink)}.ar{fill:var(--k);fill-opacity:.07;stroke:var(--k);stroke-width:2;stroke-linejoin:round}.dt{fill:var(--k);stroke:var(--bg);stroke-width:2}
+.two text{font:500 15px Barlow,sans-serif;fill:var(--soft);cursor:pointer}.two text.sel{fill:var(--ink);font-weight:700}
+.cats button{padding:0 10px;font-size:15px;color:var(--soft)}.cats [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mt{font-weight:600;margin:12px 0 4px}.br{display:grid;grid-template-columns:104px minmax(0,1fr) 88px;gap:8px;align-items:center;font-size:15px;line-height:1.7}.br span{color:var(--soft)}.br i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--k)}.br b{font-weight:600;white-space:nowrap}
+.win{display:grid;gap:4px;margin:14px 0 0}.viz .note{margin:10px 0 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.act button,.out{border:1px solid var(--line)}
+.act button:hover,.out:hover{border-color:var(--ink)}
+.pri{background:var(--red);color:light-dark(#fff,#1b0905);font-weight:600}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:500}
+.big{font:700 40px/1.1 "Barlow Semi Condensed",sans-serif;margin:4px 0 10px}
+form{padding:12px 24px 18px;position:relative}
+.box{max-width:760px;margin:auto;border:1.5px solid var(--soft);border-radius:14px;padding:8px;display:flex;gap:6px;align-items:center;background:var(--bg)}
+.box:focus-within{border-color:var(--red)}
+.box input{flex:1;border:0;background:none;outline:0;height:44px;padding:0 8px;width:0}
+#pick{background:var(--panel);font-weight:600;white-space:nowrap}
+#pick::after{content:"";display:inline-block;width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:10px}
+.pop{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 44px #0a1f2338;z-index:5}
+#agents{bottom:84px;left:max(24px,calc(50% - 380px));width:min(390px,calc(100% - 48px));padding:6px}
+#agents button{display:block;width:100%;text-align:left;padding:9px 12px;line-height:1.35}
+#agents button:hover,#agents [aria-checked=true]{background:var(--panel)}
+#agents b,#agents span{display:block}#agents span{color:var(--soft);font-size:15px}
+#agents [aria-checked=true] b::after{content:" · selected";color:var(--red)}
+#route{position:relative;box-shadow:0 10px 34px #0a1f2326;padding:18px 20px;margin:2px 0 18px;max-width:520px}
+#route h3{font-size:20px;margin-bottom:12px;padding-right:80px}
+#route .x{position:absolute;right:8px;top:6px}
+dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:9px 12px;margin:0 0 14px}
+dt{color:var(--soft)}dd{margin:0}
+.lvl{display:inline-flex;align-items:center;gap:3px;height:12px;margin-right:8px;vertical-align:1px}.lvl i{width:22px;height:8px;border-radius:3px;background:var(--line)}.lvl i.f{background:var(--ok)}
+#src{width:312px;border-left:1px solid var(--line);padding:18px;overflow:auto;background:var(--panel)}
+#src header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#src h3{font-size:20px}
+#src article{background:var(--bg);border-radius:12px;padding:14px;margin-bottom:10px;border:1.5px solid transparent}
+#src article.on{border-color:var(--red)}
+#src p{margin:6px 0 0;font-size:15px}#src mark{background:var(--redbg);color:inherit;font-weight:600}
+.home{max-width:900px;margin:auto}
+.home svg{display:block;width:100%;height:auto;border-radius:18px}
+.home h2{font-size:clamp(32px,4.4vw,46px);margin:26px 0 8px}
+.home p{color:var(--soft);font-size:18px}
+.q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.q button{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;line-height:1.35;display:flex;flex-direction:column;justify-content:flex-start}
+.q button:hover{border-color:var(--red)}.q span{color:var(--soft);font-size:15px;margin-bottom:4px}
+.in{max-width:460px;margin:3vh auto 0}.in svg{display:block;width:100%;border-radius:18px;margin-bottom:24px}.goo{width:100%;height:52px;border:1.5px solid var(--soft);font-weight:600;font-size:17px}.goo:hover{background:var(--panel)}
+.goo+.goo{margin-top:8px}.usr{display:grid;grid-template-columns:1.3fr 1fr 214px;gap:12px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.usr:first-of-type{margin-top:20px}.usr div>span:last-child{display:block;color:var(--soft);font-size:15px}.usr .act{margin:0;justify-content:flex-end}.usr .tag{display:inline-block!important}
+.solo #app{grid-template-columns:minmax(0,1fr)}.solo #side,.solo #top,.solo #form{display:none!important}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+.f label{display:block;font-weight:500}.f input,.f select{display:block;width:100%;height:46px;border:1px solid var(--soft);border-radius:9px;background:var(--bg);padding:0 12px;margin-top:5px}
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:500;margin-bottom:6px;padding:0}
+.chk{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:0 14px;height:44px;margin:0 6px 8px 0}
+.chk input{accent-color:var(--red);width:18px;height:18px}
+.note{color:var(--soft);font-size:14px;margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:1080px){#src{position:absolute;right:0;top:0;bottom:0;z-index:6;box-shadow:-12px 0 40px #0a1f2330}}
+@media(max-width:760px){.two{grid-template-columns:1fr}
+#app{grid-template-columns:minmax(0,1fr)}
+#side{position:absolute;inset:0 22% 0 0;z-index:8;display:none}#side.open{display:flex}
+.menu{display:block}#top{padding:6px 10px}#view{padding:20px 16px}form{padding:8px 12px 12px}
+#src{left:0;width:auto;top:22%;border-radius:18px 18px 0 0;border:0}
+.q,.f,.usr{grid-template-columns:1fr}.usr .act{justify-content:flex-start}.big{font-size:34px}#agents{left:12px;width:calc(100% - 24px);bottom:74px}
+#pick{padding:0 10px}th,td{padding:10px 11px}}
+</style>
+</head>
+<body>
+<nav id="demo" aria-label="Prototype screens"></nav>
+<div id="app">
+<aside id="side"></aside>
+<main>
+<div id="top"><button class="menu out" id="menu">Menu</button><h2 id="title"></h2><button class="out" id="srcbtn">Sources</button></div>
+<div id="view"></div>
+<form id="form"><div id="agents" class="pop" role="menu" hidden></div>
+<div class="box"><button type="button" id="pick" aria-haspopup="menu"></button><input id="msg" aria-label="Your question" placeholder="Ask about motorcycles" autocomplete="off"><button class="pri">Send</button></div></form>
+</main>
+<aside id="src" aria-label="Sources" hidden></aside>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const A=[['Automatic','Picks the agent based on your question'],['Comparator','Rivals and differences between motorcycles'],['Advisor','Which motorcycle suits your height and use'],['Workshop','Maintenance, citing the manual']];
+const S=[['sign-in','Sign in'],['waiting','Waiting account'],['home','Home'],['agents','Pick an agent'],['chat','Answer'],['routing','Routing details'],['unsure','Unsure router'],['off-topic','Off topic'],['advisor','Recommendation'],['workshop','Maintenance'],['compare','Compare'],['profile','My profile'],['users','Users']];
+const T={'sign-in':'Sign in',waiting:'Waiting account',users:'Users',home:'New conversation',agents:'New conversation',chat:'Himalayan 450 rivals',routing:'Himalayan 450 rivals',unsure:'A question about the KTM','off-topic':'New conversation',advisor:'A bike for road and gravel',workshop:'Andina 400 service',compare:'Compare motorcycles',profile:'My profile'};
+let agent='Automatic',src=false,cur='home';
+const cite=n=>`<button class="cite" data-src="${n}" aria-label="View source ${n}">${n}</button>`;
+const table=`<div class="scroll"><table><thead><tr><th>Spec</th><th>Himalayan 450</th><th>390 Adventure</th><th>450MT</th></tr></thead><tbody>
+<tr><th>Weight</th><td>196 kg ${cite(1)}</td><td>182 kg ${cite(2)}</td><td>185 kg ${cite(3)}</td></tr>
+<tr><th>Power</th><td>40 hp ${cite(1)}</td><td>44 hp ${cite(2)}</td><td>42 hp ${cite(3)}</td></tr>
+<tr><th>Seat height</th><td>825 mm ${cite(1)}</td><td><span class="tag">2 sources disagree</span></td><td>820 mm ${cite(3)}</td></tr>
+<tr><th>Tank</th><td>17 l ${cite(1)}</td><td>14 l ${cite(2)}</td><td>17 l ${cite(3)}</td></tr>
+<tr><th>Resale</th><td><span class="none">No data</span></td><td><span class="none">No data</span></td><td><span class="none">No data</span></td></tr></tbody></table></div>`;
+const M=[['Himalayan 450','a'],['390 Adventure','b'],['450MT','c']];
+// category: [name, [[spec, unit, values, worst, best]]]. The scale is fixed and does not depend on the chosen motorcycles.
+const C=[['Performance',[['Power','hp',[40,44,42],20,60],['Torque','Nm',[40,39,44],20,60],['Top speed','km/h',[150,155,148],110,180]]],['Range',[['On a full tank','km',[480,400,430],250,550]]],['Equipment',[['Points out of 10','',[6,9,8],0,10]]],['Price',[['Reference price','USD',[8900,10500,7900],14000,5000]]],['Lightness',[['Kerb weight','kg',[196,182,185],220,150]]]];
+let hid=[0,0,0],cat=0;
+const sc=(c,m)=>Math.round(C[c][1].reduce((t,d)=>t+Math.max(0,Math.min(100,(d[2][m]-d[3])/(d[4]-d[3])*100)),0)/C[c][1].length);
+// a gap of less than 5 points is a tie
+const best=c=>{const v=M.map((_,m)=>hid[m]?-99:sc(c,m)),x=Math.max(...v),w=v.map((y,m)=>x-y<5?m:-1).filter(m=>m>=0);return w.length===1?w[0]:-1};
+const y=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
+function panel(){const R=112,cx=190,cy=152,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/C.length;return[cx+Math.cos(a)*R*v/100,cy+Math.sin(a)*R*v/100]},poly=f=>C.map((_,i)=>pt(i,f(i)).map(n=>n.toFixed(1)).join()).join(' '),on=M.map((_,m)=>m).filter(m=>!hid[m]);
+return `<section class="viz" id="viz" aria-label="Comparison with charts"><div class="chips">${M.map((m,i)=>`<button data-bike="${i}" aria-pressed="${!hid[i]}"><i class="sw ${m[1]}"></i>${m[0]}</button>`).join('')}</div>
+<div class="two"><svg viewBox="0 0 380 300" role="img" aria-label="Radar with five categories. ${on.map(m=>M[m][0]+': '+C.map((c,i)=>c[0]+' '+sc(i,m)).join(', ')).join('. ')}">
+${[25,50,75,100].map(v=>`<polygon points="${poly(()=>v)}" class="grid"/>`).join('')}${C.map((c,i)=>`<line x1="${cx}" y1="${cy}" x2="${pt(i,100)[0]}" y2="${pt(i,100)[1]}" class="grid ${i===cat?'sel':''}"/>`).join('')}
+${on.map(m=>`<polygon points="${poly(i=>sc(i,m))}" class="ar ${M[m][1]}"/>`).join('')}${on.map(m=>C.map((c,i)=>{const q=pt(i,sc(i,m));return `<circle cx="${q[0]}" cy="${q[1]}" r="4.5" class="dt ${M[m][1]}"/><circle cx="${q[0]}" cy="${q[1]}" r="12" fill="transparent" data-tip="${M[m][0]}, ${c[0]}: ${sc(i,m)} out of 100"/>`}).join('')).join('')}
+${C.map((c,i)=>{const q=pt(i,116);return `<text x="${q[0]}" y="${q[1]+(i===0?-2:5)}" text-anchor="${i===0?'middle':q[0]>cx+60?'start':q[0]<cx-60?'end':q[0]>cx?'start':'end'}" class="${i===cat?'sel':''}" data-cat="${i}">${c[0]}</text>`}).join('')}</svg>
+<div><div class="cats" role="group" aria-label="Category">${C.map((c,i)=>`<button data-cat="${i}" aria-pressed="${i===cat}">${c[0]}</button>`).join('')}</div>
+${C[cat][1].map(d=>{const mx=Math.max(...d[2]);return `<p class="mt">${d[0]}${d[3]>d[4]?' (less is better)':''}</p>${on.map(m=>`<div class="br"><span>${M[m][0]}</span><div><i class="${M[m][1]}" style="width:${d[2][m]/mx*100}%"></i></div><b>${d[2][m].toLocaleString('en-US')} ${d[1]}</b></div>`).join('')}`}).join('')}</div></div>
+<p class="win">${on.length>1?on.map(m=>{const w=C.map((c,i)=>best(i)===m?c[0].toLowerCase():0).filter(Boolean);return `<span><i class="sw ${M[m][1]}"></i><b>${M[m][0]}</b> ${w.length?'wins in '+y(w):'has no outright win'}</span>`}).join('')+(C.some((_,i)=>best(i)<0)?`<span>Tied in ${y(C.filter((_,i)=>best(i)<0).map(c=>c[0].toLowerCase()))}</span>`:''):'Show another motorcycle to compare.'}</p>
+<p class="note" id="tip" aria-live="polite">Further out is better. Resale is left out of the radar: there is no reliable source yet.</p></section>`}
+const note='<p class="note">Example values for the prototype, not verified.</p>';
+const who=(n,man)=>`<div class="who"><b>${n}</b>${man?'<span class="note" style="margin:0">Chosen by you</span>':'<button class="why" data-go="routing">Chosen automatically, high confidence</button>'}</div>`;
+const route=`<section id="route" class="pop" role="dialog" aria-label="Routing details"><h3>Why the Comparator answered</h3><button class="x" data-go="chat">Close</button>
+<dl><dt>Reason</dt><dd>You asked for a specific motorcycle's rivals</dd><dt>Confidence</dt><dd><span class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i></span>High</dd><dt>Router</dt><dd>Language model</dd><dt>Delay</dt><dd>0.6 seconds</dd></dl>
+Expected a different answer?<div class="act" style="margin-top:8px"><button data-ask="Advisor">Ask the Advisor</button><button data-ask="Workshop">Ask the Workshop</button></div></section>`;
+const comp=r=>`<div class="col"><p class="me">I want a Himalayan 450. What does it compete with?</p>${who('Comparator',!r&&agent==='Comparator')}${r?route:''}<p class="steps">Found rivals and compared 3 spec sheets</p>
+<p>It competes mainly with the <b>KTM 390 Adventure</b> and the <b>CFMOTO 450MT</b>. The Himalayan is the heaviest of the three ${cite(1)}. None of them wins at everything: see where each one stands out.</p>${panel()}<details><summary>See all the figures in a table</summary>${table}</details>
+<div class="act"><button data-go="compare">Open comparison</button><button data-ask="Advisor">Which one suits me?</button></div>${note}</div>`;
+const V={
+home:()=>`<div class="home"><svg viewBox="0 0 900 250" role="img" aria-label="Mountain road at dawn"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc3c4"/><stop offset="1" stop-color="#f6d9c6"/></linearGradient></defs><rect width="900" height="250" fill="url(#g)"/><circle cx="640" cy="112" r="34" fill="#fff3e6"/>
+<path d="M0 150Q90 80 170 118T330 70Q410 40 500 112T690 96Q790 60 900 128V250H0Z" fill="#7aa9ab"/><path d="M330 70Q410 40 500 112Q450 104 420 128Q390 96 330 70Z" fill="#94bdbd"/>
+<path d="M0 190Q130 118 260 166T520 142Q660 112 900 184V250H0Z" fill="#3f7579"/><path d="M0 222Q200 168 430 200T900 206V250H0Z" fill="#12373d"/>
+<path d="M392 250Q470 214 430 200Q398 186 452 172Q500 160 470 149L476 148Q520 160 474 176Q436 189 476 201Q548 220 520 250Z" fill="#e9f0ef"/><path d="M455 250Q506 216 452 199" fill="none" stroke="#d63a17" stroke-width="3" stroke-dasharray="11 9"/></svg>
+<h2>What do you want to know about your next motorcycle?</h2><p>Compare models, find the one that fits you or sort out a service.</p>
+<div class="q">${[['Compare','I want a Himalayan 450. What does it compete with?','chat'],['Choose','I’m 1.70 m tall and ride on road and gravel. Which one suits me?','advisor'],['Maintain','How often do I change the oil?','workshop']].map(q=>`<button data-go="${q[2]}"><span>${q[0]}</span>${q[1]}</button>`).join('')}</div></div>`,
+chat:()=>comp(0),routing:()=>comp(1),
+unsure:()=>`<div class="col"><p class="me">What about the KTM?</p><div class="who"><b>What would you like to know about the KTM 390 Adventure?</b></div><p>I can answer in three ways. Pick one:</p>
+<div class="act" style="flex-direction:column">${[['Compare it with its rivals','Comparator'],['Find out if it suits you','Advisor'],['See its maintenance','Workshop']].map(x=>`<button data-ask="${x[1]}" style="text-align:left;min-height:56px"><b>${x[0]}</b> <span style="color:var(--soft)">with the ${x[1]}</span></button>`).join('')}</div></div>`,
+'off-topic':()=>`<div class="col"><p class="me">Give me a fried egg recipe</p><div class="who"><b>I can only help with motorcycles</b></div><p>I can compare models, help you choose, look up spec sheets and answer maintenance questions.</p><div class="act"><button data-go="chat">What does the Himalayan 450 compete with?</button><button data-go="advisor">Which motorcycle suits me?</button><button data-go="workshop">How often do I change the oil?</button></div></div>`,
+advisor:()=>`<div class="col"><p class="me">I’m 1.70 m tall and ride on road and gravel. Which one suits me?</p>${who('Advisor',agent==='Advisor')}<p class="steps">Read your profile and checked 3 spec sheets</p><p class="big">Try the CFMOTO 450MT first</p><p>Among those with a confirmed figure, it has the lowest seat: 820 mm ${cite(3)}, against 825 mm for the Himalayan ${cite(1)}.</p><p>The gap is small. Sit on both before deciding, because seat width also changes how you reach the ground.</p><div class="act"><button data-go="compare">Open comparison</button><button data-go="profile">Review my profile</button></div>${note}</div>`,
+workshop:()=>`<div class="col"><p class="me">How often do I change the oil on the Andina 400?</p>${who('Workshop',agent==='Workshop')}<p class="steps">Searched 1 manual and verified the citation</p>
+<p class="warn">The Andina 400 is a fictional motorcycle, created for this demo.</p><p class="big">Every 5,000 km or 6 months</p><p>Whichever comes first ${cite(1)}. The first change is at 500 km ${cite(1)}.</p>
+<div class="act"><button data-src="1">View in the manual</button></div></div>`,
+compare:()=>`<div class="col" style="max-width:900px"><h2 style="font-size:32px;margin-bottom:16px">Himalayan 450 and two rivals</h2>${panel()}${table}<div class="act"><button>Add motorcycle</button><button data-go="chat">Ask about these motorcycles</button></div>${note}</div>`,
+profile:()=>`<div class="col"><h2 style="font-size:32px">For better recommendations</h2><p style="color:var(--soft);margin-top:8px">The Advisor uses this information. Only you can change it.</p>
+<div class="f"><label>Height in cm<input id="alt" value="170" inputmode="numeric"></label><label>Experience<select id="exp"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label><label>Budget<input id="pre" value="9000" inputmode="numeric"></label><label>Currency<select id="mon"><option>USD</option><option>ARS</option></select></label></div>
+<fieldset><legend>What will you use it for?</legend>${['City','Road','Gravel','Long trips'].map((u,i)=>`<label class="chk"><input type="checkbox" id="u${i}" ${i==1||i==2?'checked':''}>${u}</label>`).join('')}</fieldset><button class="pri" id="save">Save profile</button></div>`};
+V.agents=V.home;
+const sv=V.home().match(/<svg[\s\S]*?<\/svg>/)[0];
+V['sign-in']=()=>`<div class="in">${sv}<h2 class="big">Moto Copilot</h2><p>Compare motorcycles, choose yours and sort out its maintenance.</p><button class="goo" data-go="waiting">Sign in with Google</button><p class="note">We use your name and email to save your conversations. New accounts need approval.</p></div>`;
+V.waiting=()=>`<div class="in">${sv}<h2 class="big">Your account is waiting for approval</h2><p>We received your request from <b>lucia@example.com</b>. Once the administrator approves it, you can use Moto Copilot.</p><button class="goo" data-go="home">Check again</button><button class="goo" style="border:0" data-go="sign-in">Sign out</button></div>`;
+let U=[['Lucía Prado','lucia@example.com','Pending'],['Tomás Rey','tomas@example.com','Pending'],['Ana Molina','ana@example.com','Approved',6,'0.40','2.00'],['Bruno Paz','bruno@example.com','Expired',0,'2.00','2.00']],pass=['7','2.00'];
+const est=u=>u[2]==='Approved'?`Approved<span>Expires in ${u[3]} days. Used USD ${u[4]} of ${u[5]}</span>`:u[2]==='Expired'?'<span class="tag">Expired</span><span>Used up the balance</span>':u[2]==='Pending'?'<span class="tag">Pending</span><span>Requested access today</span>':'Blocked<span>No access</span>';
+V.users=()=>`<div class="col" style="max-width:900px"><h2 style="font-size:32px">${U.filter(u=>u[2]==='Pending').length} accounts are waiting for your approval</h2><p style="color:var(--soft);margin-top:8px">Access ends on its own when it expires or the balance runs out.</p>
+<div class="f" style="max-width:480px;margin-bottom:24px"><label>Days of access<input id="days" value="${pass[0]}" inputmode="numeric"></label><label>Balance in USD<input id="balance" value="${pass[1]}" inputmode="decimal"></label></div>
+${U.map((u,i)=>`<div class="usr"><div><b>${u[0].replace(/</g,'')}</b><span>${u[1]}</span></div><div>${est(u)}</div><div class="act">${u[2]!=='Approved'?`<button class="pri" data-user="${i}" data-to="Approved">${u[2]==='Expired'?'Renew':'Approve'}</button>`:''}${u[2]!=='Blocked'?`<button data-user="${i}" data-to="Blocked">Block</button>`:''}</div></div>`).join('')}<p style="margin-top:20px"><b>This month: USD 3.10 of 20.00.</b> Once the cap is reached, only you can ask.</p><p class="note">Example people and amounts. Only the administrator sees this screen.</p></div>`;
+const src1=[['Spec sheet, Himalayan 450','Royal Enfield, checked on December 22, 2026','Kerb weight: <mark>196 kg</mark>. Tank: 17 l.'],['Spec sheet, 390 Adventure','KTM, checked on December 22, 2026','Power: <mark>44 hp</mark>. Tank: 14 l.'],['Spec sheet, 450MT','CFMOTO, checked on December 22, 2026','Weight: <mark>185 kg</mark>. Seat height: 820 mm. Tank: 17 l.']];
+const src2=[['Service manual, Andina 400','Fictional, page 42','Change the oil every <mark>5,000 km or 6 months</mark>, whichever comes first. First change: 500 km.']];
+function draw(n){const list=cur==='workshop'?src2:src1;
+ $('demo').innerHTML='<span>Screens</span>'+S.map(s=>`<a href="#${s[0]}" ${s[0]===cur?'aria-current="page"':''}>${s[1]}</a>`).join('');
+ $('side').innerHTML='<h1>Moto Copilot</h1><button class="new" data-go="home">New conversation</button><small>Today</small>'+[['chat','Himalayan 450 rivals'],['advisor','A bike for road and gravel'],['workshop','Andina 400 service'],['unsure','A question about the KTM']].map(x=>`<button data-go="${x[0]}" class="${x[0]===cur||(cur==='routing'&&x[0]==='chat')?'on':''}">${x[1]}</button>`).join('')+`<button class="end ${cur==='compare'?'on':''}" data-go="compare">Compare motorcycles</button><button class="${cur==='profile'?'on':''}" data-go="profile">My profile</button><button class="${cur==='users'?'on':''}" data-go="users">Users (${U.filter(u=>u[2]==='Pending').length})</button>`;
+ $('title').textContent=T[cur];$('view').innerHTML=V[cur]();
+ const has=['chat','routing','advisor','workshop','compare'].includes(cur);$('srcbtn').hidden=!has;$('src').hidden=!(has&&src);
+ $('src').innerHTML=`<header><h3>Sources</h3><button data-close>Close</button></header>`+list.map((s,i)=>`<article class="${n==i+1?'on':''}"><b>${i+1}. ${s[0]}</b><p style="color:var(--soft)">${s[1]}</p><p>${s[2]}</p></article>`).join('');
+ $('form').hidden=['compare','profile','users'].includes(cur);$('pick').textContent=agent;$('agents').hidden=cur!=='agents';
+ $('agents').innerHTML=A.map(a=>`<button type="button" role="menuitemradio" aria-checked="${a[0]===agent}" data-agent="${a[0]}"><b>${a[0]}</b><span>${a[1]}</span></button>`).join('');}
+function go(){const h=location.hash.slice(1);cur=V[h]?h:'home';src=innerWidth>1080&&(cur==='chat'||cur==='workshop');$('side').classList.remove('open');document.body.classList.toggle('solo',cur==='sign-in'||cur==='waiting');draw(1);$('view').scrollTop=0}
+const to=h=>{location.hash===('#'+h)?go():location.hash=h};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.bike||d.cat){if(d.bike){const k=[...hid];k[d.bike]=k[d.bike]?0:1;if(k.includes(0))hid=k}else cat=+d.cat;$('viz').outerHTML=panel()}
+ else if(d.user){const n=v=>String(v).replace(/[^0-9.,]/g,'')||'0';pass=[n($('days').value),n($('balance').value)];U[d.user]=[...U[d.user].slice(0,2),d.to,pass[0],'0.00',pass[1]];draw()}
+ else if(d.go)to(d.go);
+ else if(d.src){src=true;draw(d.src)}
+ else if('close' in d){src=false;draw()}
+ else if(d.agent){agent=d.agent;$('agents').hidden=true;$('pick').textContent=agent;$('msg').focus()}
+ else if(d.ask){agent=d.ask;$('pick').textContent=agent;if(d.ask==='Workshop')to('workshop');else if(d.ask==='Comparator')to('chat');else to('advisor')}
+ else if(b.id==='pick'){$('agents').hidden=!$('agents').hidden}
+ else if(b.id==='srcbtn'){src=!src;draw(1)}
+ else if(b.id==='menu')$('side').classList.toggle('open');
+ else if(b.id==='save')b.textContent='Profile saved'});
+$('form').addEventListener('submit',e=>{e.preventDefault();const q=$('msg').value;$('msg').value='';to(/recipe|egg|joke|football|\bcar\b/i.test(q)?'off-topic':agent==='Workshop'||(agent==='Automatic'&&/oil|service|torque/i.test(q))?'workshop':agent==='Advisor'||(agent==='Automatic'&&/suits?|recommend/i.test(q))?'advisor':'chat')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('agents').hidden=true;if(cur==='routing')to('chat')}});
+document.addEventListener('pointerover',e=>{const t=e.target.dataset?.tip;if(t)$('tip').textContent=t});
+document.addEventListener('click',e=>{const t=e.target.closest('text[data-cat]');if(t){cat=+t.dataset.cat;$('viz').outerHTML=panel()}});
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

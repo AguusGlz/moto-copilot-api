@@ -1,108 +1,145 @@
-# Frontend
-## Organización
-El código se agrupa por funcionalidad, no por tipo de archivo. Todo lo del chat vive junto, y lo que usan varias funcionalidades va en shared.
+# Front end
+
+## Organization
+
+Code is grouped by feature, not by file type. Everything about the chat lives together, and whatever several features use goes in shared.
+
 ```
 moto-copilot-web/
 ├── src/
-│   ├── app/                 rutas, providers, layout
+│   ├── app/                 routes, providers, layout
 │   ├── features/
 │   │   ├── chat/
-│   │   │   ├── components/  mensajes, entrada, actividad
+│   │   │   ├── components/  messages, input, activity
 │   │   │   │   ├── Composer.tsx
-│   │   │   │   └── Composer.spec.tsx   su test, al lado
+│   │   │   │   └── Composer.spec.tsx   its test, next to it
 │   │   │   ├── hooks/       useChatStream
-│   │   │   ├── model/       reducer y tipos
+│   │   │   ├── model/       reducer and types
 │   │   │   └── api/
-│   │   ├── compare/         radar, barras y tabla
-│   │   ├── profile/         perfil y garage
-│   │   ├── sources/         panel de fuentes
-│   │   ├── auth/            login y sesión
-│   │   └── admin/           usuarios y aprobaciones
+│   │   ├── compare/         radar, bars and table
+│   │   ├── profile/         profile and garage
+│   │   ├── sources/         sources panel
+│   │   ├── auth/            sign-in and session
+│   │   └── admin/           users and approvals
 │   ├── shared/
-│   │   ├── api/             cliente y tipos generados
-│   │   ├── ui/              botones, paneles, avisos
+│   │   ├── api/             client and generated types
+│   │   ├── ui/              buttons, panels, notices
 │   │   └── lib/
-│   └── test/                utilidades y mocks
+│   └── test/                utilities and mocks
 └── e2e/                     Playwright
 ```
-Cada funcionalidad es un módulo: no importa archivos internos de otra, usa solo lo que esa carpeta exporta. Cada test va al lado de su archivo; solo los de punta a punta van aparte, en e2e.
-El front habla directo con FastAPI, sin un servidor intermedio.
-## Patrones
-| Necesidad | Decisión |
+
+Each feature is a module: it does not import another one's internal files, only what that folder exports. Each test sits next to its file; only the end-to-end ones live apart, in e2e.
+
+The front end talks to FastAPI directly, with no server in between.
+
+## Patterns
+
+| Need | Decision |
 |---|---|
-| Datos del servidor | TanStack Query: caché, carga y reintentos |
-| Respuesta en curso | Un reducer que procesa los eventos en orden |
-| Lógica y presentación | Hooks con la lógica; componentes que solo muestran |
-| Contrato con el backend | Tipos generados desde OpenAPI |
-| Estado compartible | En la URL, por ejemplo las motos comparadas |
-| Estado global | No se agrega una librería hasta que haga falta |
-Los eventos se leen con fetch, porque EventSource no permite enviar un POST. Los tipos de cada evento se definen aparte, ya que OpenAPI no los describe bien.
-## Prototipos
-Se pueden recorrer en prototipo/index.html. Los valores técnicos son de ejemplo.
-Inicio, con el selector de agente abierto.
-![Inicio y selector de agente](prototipo/img/agentes.png)
-Respuesta del Comparador, con gráficos y fuentes.
-![Respuesta con tabla y fuentes](prototipo/img/chat.png)
-Detalle del ruteo, al tocar cómo se eligió el agente.
-![Detalle del ruteo](prototipo/img/ruteo.png)
-El router duda y ofrece opciones.
-![Opciones cuando el router duda](prototipo/img/duda.png)
-Respuesta del Taller, con el fragmento del manual y el aviso de moto ficticia.
-![Respuesta del Taller](prototipo/img/taller.png)
-En el celular se ve solo el chat. El historial y las fuentes se abren como paneles.
-![Pantallas en el celular](prototipo/img/movil.png)
-## Comparación con gráficos
-Al comparar de 2 a 4 motos, el chat arma un panel con los mismos datos en tres vistas.
-| Vista | Para qué sirve |
+| Server data | TanStack Query: cache, loading and retries |
+| Answer in progress | A reducer that processes the events in order |
+| Logic and presentation | Hooks hold the logic; components only display |
+| Contract with the backend | Types generated from OpenAPI |
+| Shareable state | In the URL, such as the motorcycles being compared |
+| Global state | No library is added until it is needed |
+
+Events are read with fetch, because EventSource cannot send a POST. The types of each event are defined separately, since OpenAPI does not describe them well.
+
+## Prototypes
+
+You can click through them in [prototype/index.html](prototype/index.html). The technical values are examples.
+
+Home, with the agent picker open.
+
+![Home and agent picker](prototype/img/agents.png)
+
+The Comparator's answer, with charts and sources.
+
+![Answer with charts and sources](prototype/img/chat.png)
+
+Routing details, after tapping how the agent was chosen.
+
+![Routing details](prototype/img/routing.png)
+
+The router is unsure and offers options.
+
+![Options when the router is unsure](prototype/img/unsure.png)
+
+The Workshop's answer, with the manual passage and the fictional motorcycle notice.
+
+![The Workshop's answer](prototype/img/workshop.png)
+
+On a phone only the chat is visible. History and sources open as panels.
+
+![Phone screens](prototype/img/mobile.png)
+
+## Comparison with charts
+
+When comparing 2 to 4 motorcycles, the chat builds a panel with the same data in three views.
+
+| View | What it is for |
 |---|---|
-| Radar | Ver de un vistazo en qué se destaca cada una |
-| Barras | Ver el valor real de la categoría elegida, con su unidad |
-| Tabla | Consultar todos los datos y sus fuentes; también sirve para lectores de pantalla |
-Panel de comparación, con valores de ejemplo.
-![Panel de comparación](prototipo/img/comparar.png)
-Cada categoría sale de datos concretos:
-| Categoría | Con qué se calcula |
+| Radar | See at a glance where each one stands out |
+| Bars | See the real value of the chosen category, with its unit |
+| Table | Check every figure and its sources; it also serves screen readers |
+
+Comparison panel, with example values.
+
+![Comparison panel](prototype/img/compare.png)
+
+Each category comes from specific figures:
+
+| Category | What it is calculated from |
 |---|---|
-| Prestaciones | Potencia, torque y velocidad máxima |
-| Autonomía | Tanque y consumo |
-| Equipamiento | Una lista fija: ABS, control de tracción, pantalla y otros |
-| Precio | Precio de referencia, con país, moneda y fecha |
-| Liviandad | Peso en orden de marcha |
-| Reventa | Se suma cuando haya una fuente confiable |
-- El puntaje va de 0 a 100, con una escala fija por segmento. Así no cambia según contra qué moto se compare.
-- Más afuera siempre es mejor: menos peso y menor precio suman más puntos.
-- Si falta un dato, la categoría sale del radar y se avisa. Nunca se dibuja como cero.
-- No hay una ganadora general. Se dice en qué gana cada una, y menos de 5 puntos de diferencia es un empate.
-- Se puede ocultar una moto o tocar una categoría para ver sus barras. Con cuatro motos, se resalta una a la vez.
-## Decisiones de UX
-- Mostrar el trabajo con palabras simples: "Comparando fichas". El detalle técnico se abre a pedido.
-- Poner cada cita junto al dato. Al tocarla, se abre el fragmento exacto.
-- Marcar los datos en conflicto, viejos o faltantes. No esconderlos.
-- Mostrar un aviso permanente si la moto o el manual son ficticios.
-- Pedir modelo y año antes de responder sobre mantenimiento.
-- Ofrecer preguntas de ejemplo cuando el chat está vacío.
-- Elegir el agente junto al campo de texto. Automático es la opción inicial.
-- Mostrar qué agente respondió y por qué, y permitir repetir la pregunta con otro.
-- Si el router duda, ofrecer los agentes como botones.
-- Si la pregunta no es sobre motos, decirlo en una línea y ofrecer preguntas de ejemplo.
-- Abrir el detalle del ruteo en un pop-up: router usado, confianza, motivo y demora. Su diseño se define con el front.
-- Mostrar la confianza como alta, media o baja hasta comprobar que el número es confiable.
-- Permitir detener una respuesta y conservar lo que el usuario escribió si algo falla.
-## Estados del mensaje
+| Performance | Power, torque and top speed |
+| Range | Tank and fuel consumption |
+| Equipment | A fixed list: ABS, traction control, display and others |
+| Price | Reference price, with country, currency and date |
+| Lightness | Kerb weight |
+| Resale | Added once there is a reliable source |
+
+- Scores go from 0 to 100, on a fixed scale per segment. That way they do not change depending on which motorcycle it is compared with.
+- Further out is always better: less weight and a lower price score more points.
+- If a figure is missing, the category leaves the radar and the user is told. It is never drawn as zero.
+- There is no overall winner. The panel says where each one wins, and a gap of less than 5 points is a tie.
+- You can hide a motorcycle or tap a category to see its bars. With four motorcycles, one is highlighted at a time.
+
+## UX decisions
+
+- Show the work in plain words: "Comparing spec sheets". Technical detail opens on request.
+- Put each citation next to its figure. Tapping it opens the exact passage.
+- Flag figures that conflict, are old or are missing. Do not hide them.
+- Show a permanent notice if the motorcycle or the manual is fictional.
+- Ask for model and year before answering about maintenance.
+- Offer example questions when the chat is empty.
+- Pick the agent next to the text field. Automatic is the default.
+- Show which agent answered and why, and allow asking another one the same question.
+- If the router is unsure, offer the agents as buttons.
+- If the question is not about motorcycles, say so in one line and offer example questions.
+- Open the routing details in a pop-up: router used, confidence, reason and delay. Its design is defined with the front end.
+- Show confidence as high, medium or low until the number proves reliable.
+- Allow stopping an answer, and keep what the user wrote if something fails.
+
+## Message states
+
 ```
-enviando → consultando agentes → escribiendo → completo
-                  │                   │
-                  └────► error ◄──────┘
-                           │
-                       reintentar
+sending → consulting agents → writing → complete
+                 │                │
+                 └────► error ◄───┘
+                          │
+                        retry
 ```
-## Decisiones de UI
-| Tema | Decisión |
+
+## UI decisions
+
+| Topic | Decision |
 |---|---|
-| Estilo | Sobrio, con foco en la lectura y los datos |
-| Color | Petróleo para navegar y rojo para la acción principal; verde y ámbar solo para estados |
-| Tema | Claro y oscuro, según el sistema |
-| Componentes | Tailwind CSS y shadcn/ui, adaptados al proyecto |
-| Tablas en celular | Primera columna fija y desplazamiento horizontal |
-| Accesibilidad | Objetivo WCAG 2.2 AA, teclado completo y foco visible |
-Los estados nunca se distinguen solo por color. El lector de pantalla anuncia los cambios de estado y la respuesta final, no cada palabra que llega.
+| Style | Understated, focused on reading and data |
+| Color | Petrol blue for navigation and red for the main action; green and amber only for states |
+| Theme | Light and dark, following the system |
+| Components | Tailwind CSS and shadcn/ui, adapted to the project |
+| Tables on phones | Fixed first column and horizontal scrolling |
+| Accessibility | Target WCAG 2.2 AA, full keyboard support and visible focus |
+
+States are never told apart by color alone. Screen readers announce state changes and the final answer, not every word as it arrives.

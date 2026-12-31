@@ -6,7 +6,7 @@ El proyecto también es una muestra de AI Engineering: RAG, agentes, tools, MCP,
 
 ![Pantalla de inicio de Moto Copilot, con preguntas para comparar, elegir y mantener una moto](docs/img/inicio.png)
 
-*Así se ve hoy, con el front de [`moto-copilot-web`](https://github.com/AguusGlz/moto-copilot-web). Los gráficos y las fuentes todavía están en el [prototipo](docs/design/prototipo/img/chat.png).*
+*Así se ve hoy, con el front de [`moto-copilot-web`](https://github.com/AguusGlz/moto-copilot-web). Los gráficos y las fuentes todavía están en el [prototipo](docs/design/prototype/img/chat.png).*
 
 ## Estado
 
@@ -65,17 +65,17 @@ LLM_PROVIDER=claude ANTHROPIC_API_KEY=... uv run python -m evals.run_scope
 | Documento | Qué contiene |
 |---|---|
 | [Visión](docs/design/01-vision.md) | Casos de uso, alcance y metas |
-| [Arquitectura](docs/design/02-arquitectura.md) | Agentes, router, registry y RAG |
+| [Arquitectura](docs/design/02-architecture.md) | Agentes, router, registry y RAG |
 | [Backend](docs/design/03-backend.md) | Dominios, datos, endpoints y errores |
 | [Frontend](docs/design/04-frontend.md) | Organización, pantallas y prototipo |
-| [Tecnologías](docs/design/05-tecnologias.md) | Qué se eligió y por qué |
+| [Tecnologías](docs/design/05-technology.md) | Qué se eligió y por qué |
 | [Testing y evaluaciones](docs/design/06-testing.md) | Cómo se mide que funciona |
-| [Acceso y límites](docs/design/07-acceso.md) | Login, permisos y límites de uso |
-| [Seguridad y precisión](docs/design/08-seguridad.md) | Guardrails, ataques y control de datos |
+| [Acceso y límites](docs/design/07-access.md) | Login, permisos y límites de uso |
+| [Seguridad y precisión](docs/design/08-security.md) | Guardrails, ataques y control de datos |
 | [Deploy](docs/design/09-deploy.md) | Dónde y cómo se publica |
-| [Entregas](docs/design/10-entregas.md) | Los PR, en orden |
+| [Entregas](docs/design/10-deliveries.md) | Los PR, en orden |
 
-Las decisiones importantes están en [docs/adr](docs/adr/) y el plan de la primera entrega, en [docs/plans](docs/plans/2026-12-24-entrega-1-chat.md).
+Las decisiones importantes están en [docs/adr](docs/adr/) y el plan de la primera entrega, en [docs/plans](docs/plans/2026-12-24-delivery-1-chat.md).
 
 ## Repos
 

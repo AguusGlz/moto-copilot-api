@@ -1,102 +1,121 @@
 # Backend
-## Arquitectura del proyecto
-Orientada a dominios: el código se agrupa por tema del producto y no por tipo de archivo. Cada dominio tiene sus rutas, su lógica y su acceso a datos.
+
+## Project architecture
+
+Domain-oriented: code is grouped by product topic, not by file type. Each domain has its own routes, logic and data access.
+
 ```
 main ──► domains
          ├── chat ──► agents ──► tools ──► motorcycles
          │                         ├─────► manuals
-         │                         └─────► servidores MCP
-         └── cada dominio usa ──► shared (Claude, base, HTTP)
+         │                         └─────► MCP servers
+         └── every domain uses ──► shared (Claude, database, HTTP)
 ```
-Las reglas: un dominio usa a otro solo a través de su service, nunca de su repository, y shared no importa nada de los dominios.
-## Por qué por dominios
-| Opción | A favor | En contra |
+
+The rules: a domain uses another one only through its service, never its repository, and shared imports nothing from the domains.
+
+## Why by domain
+
+| Option | For | Against |
 |---|---|---|
-| Por dominios (elegida) | Todo lo de un tema está junto, con archivos chicos y responsabilidades claras | Repite la misma estructura en cada dominio |
-| Hexagonal por capas | Separación estricta entre lógica e infraestructura | Un cambio chico obliga a recorrer varias capas |
-Aceptamos repetir archivos a cambio de encontrar y cambiar cada tema en un solo lugar. De la hexagonal conservamos una idea: Claude, los embeddings y la API de motos se usan detrás de una interfaz, para probar sin llamadas reales.
-## Carpetas
+| By domain (chosen) | Everything about a topic is together, with small files and clear responsibilities | The same structure is repeated in every domain |
+| Layered hexagonal | Strict separation between logic and infrastructure | A small change means going through several layers |
+
+We accept repeating files in exchange for finding and changing each topic in one place. We keep one idea from hexagonal: Claude, the embeddings and the motorcycle API sit behind an interface, so they can be tested without real calls.
+
+## Folders
+
 ```
 moto-copilot-api/
 ├── src/moto_copilot/
-│   ├── main.py              arranque y dependencias
-│   ├── config.py            variables de entorno
+│   ├── main.py              startup and dependencies
+│   ├── config.py            environment variables
 │   ├── domains/
-│   │   ├── chat/            conversaciones, mensajes y eventos
+│   │   ├── chat/            conversations, messages and events
 │   │   │   ├── routes.py        endpoints
-│   │   │   ├── schemas.py       requests y responses
-│   │   │   ├── service.py       lógica
-│   │   │   ├── context.py       arma el contexto
+│   │   │   ├── schemas.py       requests and responses
+│   │   │   ├── service.py       logic
+│   │   │   ├── context.py       builds the context
 │   │   │   ├── repository.py    SQL
 │   │   │   ├── models.py
 │   │   │   └── errors.py
-│   │   ├── agents/          ruteo y ejecución
-│   │   │   ├── routers/         llm y decision_model
-│   │   │   ├── guardrails.py    tema permitido y fuentes
-│   │   │   ├── runner.py        ciclo común de cada agente
-│   │   │   └── registry.py      agentes activos
-│   │   ├── tools/           registry, carga de MCP y ejecución
-│   │   ├── motorcycles/     catálogo y comparación
-│   │   ├── manuals/         búsqueda, fuentes y citas
-│   │   ├── profile/         perfil y motos guardadas
-│   │   └── auth/            login, sesión, roles y aprobaciones
+│   │   ├── agents/          routing and execution
+│   │   │   ├── routers/         llm and decision_model
+│   │   │   ├── guardrails.py    allowed topic and sources
+│   │   │   ├── runner.py        loop shared by every agent
+│   │   │   └── registry.py      active agents
+│   │   ├── tools/           registry, MCP loading and execution
+│   │   ├── motorcycles/     catalog and comparison
+│   │   ├── manuals/         search, sources and citations
+│   │   ├── profile/         profile and saved motorcycles
+│   │   └── auth/            sign-in, session, roles and approvals
 │   └── shared/
-│       ├── llm/             Claude y fallback
+│       ├── llm/             Claude and fallback
 │       ├── embeddings/
-│       ├── db/              conexión y migraciones
+│       ├── db/              connection and migrations
 │       ├── moto_api/
-│       ├── mcp/             cliente MCP
-│       └── http/            errores y request_id
-├── config/                  agentes, servidores MCP y ruteo
-├── prompts/                 router y un archivo por agente
-├── mcp_servers/garage/      servidor MCP propio
-├── ingestion/               carga de fichas y manuales
-├── evals/                   casos, métricas y resultados
-└── tests/                   misma división por dominio
+│       ├── mcp/             MCP client
+│       └── http/            errors and request_id
+├── config/                  agents, MCP servers and routing
+├── prompts/                 router and one file per agent
+├── mcp_servers/garage/      our own MCP server
+├── ingestion/               loading of spec sheets and manuals
+├── evals/                   cases, metrics and results
+└── tests/                   same split by domain
 ```
-Los dominios motorcycles, manuals y profile repiten los archivos de chat que necesiten.
-## Patrones
-| Patrón | Dónde | Para qué |
+
+The motorcycles, manuals and profile domains repeat whichever chat files they need.
+
+## Patterns
+
+| Pattern | Where | What for |
 |---|---|---|
-| Interfaz y adaptador | Claude, embeddings, API de motos | Cambiar una pieza sin tocar la lógica |
-| Repository | Motos, conversaciones, perfil | Aislar SQL |
-| Strategy | División de textos y búsqueda | Comparar variantes en las evaluaciones |
-| Registry | Agentes | Sumar un MCP o un agente sin tocar el código |
-| Inyección de dependencias | FastAPI | Usar dobles en los tests |
-## Datos principales
-| Tabla | Guarda |
+| Interface and adapter | Claude, embeddings, motorcycle API | Replace a piece without touching the logic |
+| Repository | Motorcycles, conversations, profile | Isolate SQL |
+| Strategy | Text splitting and search | Compare variants in the evaluations |
+| Registry | Agents | Add an MCP server or an agent without touching the code |
+| Dependency injection | FastAPI | Use test doubles |
+
+## Main data
+
+| Table | Stores |
 |---|---|
-| motorcycles | Marca, modelo, año, segmento y si es ficticia |
-| specs | Dato, valor, unidad, fuente, fecha y si hay conflicto |
-| reference_prices | País, moneda, valor, fecha y fuente |
-| documents y chunks | Manual, visibilidad, página, texto y embedding |
-| conversations y messages | Historial del chat |
-| runs | Decisión del router, agentes, tools, modelo, tokens, costo y tiempos |
-| app_errors | request_id, ruta, código y fecha |
-| profiles y saved_motorcycles | Perfil del usuario y motos guardadas |
-| users y sessions | Usuario de Google, rol, estado, vencimiento, saldo y sesiones, desde la segunda etapa |
+| motorcycles | Brand, model, year, segment and whether it is fictional |
+| specs | Figure, value, unit, source, date and whether there is a conflict |
+| reference_prices | Country, currency, value, date and source |
+| documents and chunks | Manual, visibility, page, text and embedding |
+| conversations and messages | Chat history |
+| runs | Router decision, agents, tools, model, tokens, cost and timings |
+| app_errors | request_id, route, code and date |
+| profiles and saved_motorcycles | User profile and saved motorcycles |
+| users and sessions | Google user, role, status, expiry, balance and sessions, from the second stage on |
+
 ## Endpoints
-| Método y ruta | Uso | Éxito |
+
+| Method and path | Use | Success |
 |---|---|---|
-| POST /v1/conversations | Crear conversación | 201 |
-| GET /v1/conversations | Listar conversaciones | 200 |
-| GET /v1/conversations/{id}/messages | Leer historial | 200 |
-| POST /v1/conversations/{id}/messages | Enviar mensaje | 200, eventos |
-| POST /v1/conversations/{id}/messages/stop | Detener la respuesta | 204 |
-| GET /v1/agents | Agentes activos para el selector | 200 |
-| GET /v1/motorcycles | Buscar motos | 200 |
-| GET /v1/motorcycles/compare | Comparar de 2 a 4 | 200 |
-| GET y PUT /v1/profile | Leer o guardar perfil | 200 |
-| GET /v1/sources/{id} | Ver un fragmento citado | 200 |
-| GET /health | Estado del servicio | 200 |
-| GET /v1/auth/google | Iniciar el login | 302 |
-| GET /v1/auth/google/callback | Volver desde Google | 302 |
-| POST /v1/auth/logout | Cerrar sesión | 204 |
-| GET /v1/me | Usuario actual | 200 |
-| GET /v1/admin/users | Listar cuentas | 200 |
-| PATCH /v1/admin/users/{id} | Aprobar, renovar o bloquear | 200 |
-## Enviar un mensaje
+| POST /v1/conversations | Create a conversation | 201 |
+| GET /v1/conversations | List conversations | 200 |
+| GET /v1/conversations/{id}/messages | Read the history | 200 |
+| POST /v1/conversations/{id}/messages | Send a message | 200, events |
+| POST /v1/conversations/{id}/messages/stop | Stop the answer | 204 |
+| GET /v1/agents | Active agents for the picker | 200 |
+| GET /v1/motorcycles | Search motorcycles | 200 |
+| GET /v1/motorcycles/compare | Compare 2 to 4 | 200 |
+| GET and PUT /v1/profile | Read or save the profile | 200 |
+| GET /v1/sources/{id} | View a cited passage | 200 |
+| GET /health | Service status | 200 |
+| GET /v1/auth/google | Start sign-in | 302 |
+| GET /v1/auth/google/callback | Return from Google | 302 |
+| POST /v1/auth/logout | Sign out | 204 |
+| GET /v1/me | Current user | 200 |
+| GET /v1/admin/users | List accounts | 200 |
+| PATCH /v1/admin/users/{id} | Approve, renew or block | 200 |
+
+## Sending a message
+
 Request:
+
 ```
 POST /v1/conversations/c_123/messages
 Accept: text/event-stream
@@ -104,18 +123,21 @@ Accept: text/event-stream
 {
   "client_message_id": "7f0c...",
   "agent": "auto",
-  "content": "Quiero una Himalayan 450. ¿Contra qué compite?"
+  "content": "I want a Himalayan 450. What does it compete with?"
 }
 ```
-El identificador del cliente evita procesar dos veces el mismo mensaje si se reintenta. El texto admite de 1 a 4000 caracteres. El campo agent acepta auto o el id de un agente. El historial, el usuario y el perfil los busca el backend: no se confía en lo que mande el navegador.
+
+The client's identifier prevents processing the same message twice if it is retried. The text can be 1 to 4,000 characters long. The agent field accepts auto or an agent's id. The backend looks up the history, the user and the profile: it does not trust what the browser sends.
+
 Response:
+
 ```
 event: run.started
 data: {"run_id":"r_9"}
 
 event: route.decided
 data: {"mode":"auto","router":"llm","agents":["comparator"],
-       "confidence":0.93,"reason":"Pide rivales de una moto"}
+       "confidence":0.93,"reason":"Asks for a motorcycle's rivals"}
 
 event: agent.started
 data: {"agent":"comparator"}
@@ -124,17 +146,20 @@ event: tool.called
 data: {"agent":"comparator","tool":"find_rivals"}
 
 event: message.delta
-data: {"text":"Compite principalmente con..."}
+data: {"text":"It competes mainly with..."}
 
 event: component.ready
 data: {"type":"motorcycle_comparison","ids":[1,2,3]}
 
 event: message.completed
 data: {"message_id":"m_2","agents":["comparator"],
-       "sources":[{"id":"s_4","title":"Ficha técnica"}]}
+       "sources":[{"id":"s_4","title":"Spec sheet"}]}
 ```
-Otros eventos son agent.finished, message.reset, cuando hay que descartar texto parcial, y run.failed.
-## Comparar motos
+
+Other events are agent.finished, message.reset, when partial text has to be discarded, and run.failed.
+
+## Comparing motorcycles
+
 ```
 GET /v1/motorcycles/compare?ids=1,2
 
@@ -157,8 +182,11 @@ GET /v1/motorcycles/compare?ids=1,2
   }]
 }
 ```
-El modelo solo elige qué motos comparar; los puntajes los calcula el código. Un dato que falta se devuelve vacío; nunca se completa con una estimación. Los valores del ejemplo son ilustrativos.
-## Guardar el perfil
+
+The model only chooses which motorcycles to compare; the code calculates the scores. A missing figure is returned empty and is never filled in with an estimate. The example values are illustrative.
+
+## Saving the profile
+
 ```
 PUT /v1/profile
 
@@ -169,33 +197,39 @@ PUT /v1/profile
   "budget": {"amount": 9000, "currency": "USD"}
 }
 ```
-Devuelve el perfil guardado. El MCP Garage solo lee en la primera versión: los cambios los hace el usuario desde la pantalla, no el modelo.
-## Errores
-Todos usan el mismo formato, basado en el estándar Problem Details (RFC 9457):
+
+It returns the saved profile. In the first version the Garage MCP is read-only: the user makes changes from the screen, not the model.
+
+## Errors
+
+They all use the same format, based on the Problem Details standard (RFC 9457):
+
 ```
 {
   "type": "/errors/conversation-not-found",
-  "title": "Conversación no encontrada",
+  "title": "Conversation not found",
   "status": 404,
   "code": "CONVERSATION_NOT_FOUND",
   "request_id": "req_81"
 }
 ```
-| Error interno | HTTP | Código | Qué ve el usuario |
+
+| Internal error | HTTP | Code | What the user sees |
 |---|---|---|---|
-| Datos inválidos | 422 | VALIDATION_ERROR | El campo a corregir |
-| Sin sesión | 401 | UNAUTHENTICATED | Pantalla de login |
-| Cuenta pendiente | 403 | ACCESS_PENDING | Pantalla de espera |
-| Acceso vencido o sin saldo | 403 | ACCESS_EXPIRED | Que puede pedir una renovación |
-| Límite diario alcanzado | 429 | DAILY_LIMIT | Cuándo vuelve a tener consultas |
-| Cuenta bloqueada o sin permiso | 403 | FORBIDDEN | Que no tiene permiso |
-| Agente inexistente o inactivo | 422 | AGENT_NOT_AVAILABLE | Ofrece los agentes activos |
-| Conversación inexistente | 404 | CONVERSATION_NOT_FOUND | Ofrece crear una nueva |
-| Moto inexistente | 404 | MOTORCYCLE_NOT_FOUND | Sugiere buscar otra |
-| Ya hay una respuesta en curso | 409 | RUN_IN_PROGRESS | Pide esperar |
-| Reintento de un mensaje cuando la conversación ya siguió | 409 | MESSAGE_SUPERSEDED | Ofrece enviarlo de nuevo |
-| Demasiados mensajes | 429 | RATE_LIMITED | Cuándo reintentar |
-| Todos los modelos fallaron | 503 | LLM_UNAVAILABLE | Botón para reintentar |
-| Base no disponible | 503 | STORAGE_UNAVAILABLE | Error temporal |
-| Error inesperado | 500 | INTERNAL_ERROR | Mensaje general y request_id |
-Si el error ocurre cuando los eventos ya empezaron, el estado HTTP no puede cambiar. En ese caso llega como run.failed, con el mismo código.
+| Invalid data | 422 | VALIDATION_ERROR | The field to correct |
+| No session | 401 | UNAUTHENTICATED | Sign-in screen |
+| Pending account | 403 | ACCESS_PENDING | Waiting screen |
+| Access expired or out of balance | 403 | ACCESS_EXPIRED | That they can request a renewal |
+| Daily limit reached | 429 | DAILY_LIMIT | When they can ask again |
+| Blocked account or no permission | 403 | FORBIDDEN | That they do not have permission |
+| Agent missing or inactive | 422 | AGENT_NOT_AVAILABLE | Offers the active agents |
+| Conversation does not exist | 404 | CONVERSATION_NOT_FOUND | Offers to start a new one |
+| Motorcycle does not exist | 404 | MOTORCYCLE_NOT_FOUND | Suggests looking for another |
+| An answer is already in progress | 409 | RUN_IN_PROGRESS | Asks them to wait |
+| Retry of a message after the conversation moved on | 409 | MESSAGE_SUPERSEDED | Offers to send it again |
+| Too many messages | 429 | RATE_LIMITED | When to retry |
+| Every model failed | 503 | LLM_UNAVAILABLE | Retry button |
+| Database unavailable | 503 | STORAGE_UNAVAILABLE | Temporary error |
+| Unexpected error | 500 | INTERNAL_ERROR | General message and request_id |
+
+If the error happens once the events have started, the HTTP status can no longer change. In that case it arrives as run.failed, with the same code.
