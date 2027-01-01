@@ -22,11 +22,11 @@ UNREACHABLE_DATABASE_URL = "postgresql+asyncpg://moto:moto@127.0.0.1:1/moto_copi
 
 @pytest.fixture(scope="session")
 def database_url() -> str:
-    """URL de la base de pruebas, con las migraciones aplicadas."""
+    """URL of the test database, with migrations applied."""
     url = os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DATABASE_URL)
     name = make_url(url).database or ""
     if not name.endswith("_test"):
-        pytest.exit(f"TEST_DATABASE_URL debe apuntar a una base *_test, no a {name!r}")
+        pytest.exit(f"TEST_DATABASE_URL must point to a *_test database, not {name!r}")
 
     config = Config(ROOT / "alembic.ini")
     config.attributes["database_url"] = url
@@ -35,7 +35,7 @@ def database_url() -> str:
 
 
 def build_settings(database_url: str) -> Settings:
-    # Sin .env: los tests no dependen de la configuración local.
+    # No .env: tests do not depend on the local configuration.
     return Settings(_env_file=None, database_url=database_url)
 
 
@@ -50,7 +50,7 @@ async def open_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
 
 @pytest.fixture
 async def sessionmaker(database_url: str) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
-    """Sesiones con commits reales. Cada test empieza sin conversaciones."""
+    """Sessions with real commits. Every test starts without conversations."""
     engine = create_async_engine(database_url)
     async with engine.begin() as connection:
         await connection.execute(text("TRUNCATE conversations CASCADE"))
@@ -60,7 +60,7 @@ async def sessionmaker(database_url: str) -> AsyncIterator[async_sessionmaker[As
 
 @pytest.fixture
 def llm() -> FakeLLM:
-    return FakeLLM(["Depende ", "del ", "uso."])
+    return FakeLLM(["It depends ", "on ", "use."])
 
 
 @pytest.fixture
@@ -108,7 +108,7 @@ async def client_with_broken_route() -> AsyncIterator[httpx.AsyncClient]:
 
 @pytest.fixture
 async def db_session(database_url: str) -> AsyncIterator[AsyncSession]:
-    """Sesión que deshace todo al terminar, aunque el test haga commit."""
+    """Session that undoes everything at the end, even if the test commits."""
     engine = create_async_engine(database_url)
     async with engine.connect() as connection:
         transaction = await connection.begin()

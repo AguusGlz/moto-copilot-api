@@ -15,7 +15,7 @@ async def create(client: httpx.AsyncClient) -> str:
 
 async def test_create_uses_default_title(client: httpx.AsyncClient) -> None:
     r = await client.post("/v1/conversations")
-    assert (r.status_code, r.json()["title"]) == (201, "Nueva conversación")
+    assert (r.status_code, r.json()["title"]) == (201, "New conversation")
 
 
 async def test_list_starts_with_the_most_recent(client: httpx.AsyncClient) -> None:

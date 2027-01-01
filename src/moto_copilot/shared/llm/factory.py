@@ -6,7 +6,7 @@ from moto_copilot.shared.llm.fake import DEMO_CHUNKS, FakeLLM
 from moto_copilot.shared.llm.port import LLM
 from moto_copilot.shared.llm.pricing import PRICES
 
-# Máximo sin recibir nada. Claude manda señales mientras razona.
+# Longest wait without receiving anything. Claude sends signals while it reasons.
 TIMEOUT_SECONDS = 60
 
 
@@ -24,16 +24,15 @@ def create_classifier(settings: Settings) -> ClaudeClassifier:
     return ClaudeClassifier(create_client(settings), model=settings.scope_model)
 
 
-# Las dos comprobaciones corren al arrancar: mejor eso que descubrirlo con la
-# primera respuesta.
+# Both checks run at startup: better than finding out with the first answer.
 def require_price(variable: str, model: str) -> None:
     if model not in PRICES:
-        raise ValueError(f"{variable} sin precio cargado: {model}")
+        raise ValueError(f"{variable} has no price set: {model}")
 
 
 def create_client(settings: Settings) -> AsyncAnthropic:
     if settings.anthropic_api_key is None or not settings.anthropic_api_key.get_secret_value():
-        raise ValueError("LLM_PROVIDER=claude necesita ANTHROPIC_API_KEY")
+        raise ValueError("LLM_PROVIDER=claude needs ANTHROPIC_API_KEY")
     return AsyncAnthropic(
         api_key=settings.anthropic_api_key.get_secret_value(), timeout=TIMEOUT_SECONDS
     )

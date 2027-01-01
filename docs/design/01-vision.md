@@ -1,53 +1,71 @@
 # Moto Copilot: design doc
-Estado: borrador para validar. Fecha: 22/12/2026. El nombre es provisorio.
-## La idea
-Un chat especializado en motos que ayuda a elegir cuál comprar y a mantenerla. El usuario elige un agente especialista o lo deja en automático, y un router decide cuál responde según la pregunta y el contexto. La respuesta muestra quién participó, qué herramientas usó y de qué fuente salió cada dato.
-El proyecto también es una muestra de AI Engineering: RAG, agentes, tools, MCP, fallback de modelos y evaluaciones con números.
-## Casos de uso
-| Caso | Ejemplo | Participan |
+
+Status: draft, under validation. Date: December 22, 2026. The name is provisional.
+
+## The idea
+
+A chat specialized in motorcycles that helps you choose which one to buy and how to look after it. You pick a specialist agent or leave it on automatic, and a router decides who answers based on the question and its context. Each answer shows who took part, which tools were used and where every figure came from.
+
+The project is also a showcase of AI engineering: RAG, agents, tools, MCP, model fallback and evaluations with numbers.
+
+## Use cases
+
+| Case | Example | Who takes part |
 |---|---|---|
-| Buscar rivales | Quiero una Himalayan 450, ¿contra qué compite? | Comparador |
-| Elegir una moto | Mido 1,70 y hago ruta y ripio, ¿cuál me conviene? | Comparador y Asesor |
-| Hacer mantenimiento | ¿Cada cuánto cambio el aceite? | Taller |
-| Consulta combinada | ¿Cuál es más fácil de mantener de estas dos? | Comparador y Taller |
-| Falta un dato | ¿Qué torque lleva el eje? (sin decir qué moto) | El chat pregunta modelo y año |
-## Alcance de la primera versión
-- Chat en español con respuesta progresiva, historial y fuentes.
-- Tres agentes: Comparador, Asesor y Taller, elegidos a mano o en automático.
-- MCP y agentes que se suman por configuración, sin tocar el código.
-- Cinco motos: Himalayan 450, KTM 390 Adventure, CFMOTO 450MT, BMW G 310 GS y Triumph Scrambler 400 X.
-- Fichas técnicas reales, cada dato con fuente y fecha.
-- Comparación de 2 a 4 motos dentro del chat, con radar, barras y tabla.
-- Manuales de motos ficticias, identificados como tales, para probar el RAG y poder publicarlos.
-- Un solo usuario local.
-## Fuera de alcance por ahora
-- Autenticación. Es la segunda etapa: login con Google, aprobación de usuarios, API key en una tool y OAuth en el servidor MCP.
-- Catálogo completo de todas las marcas. Se amplía cuando el proceso funcione con cinco motos.
-- Precios en tiempo real, compra o financiación. Solo se usa un precio de referencia con su fecha.
-- Diagnóstico mecánico a partir de fotos o sonidos.
-## Reglas que no se negocian
-- Un torque, una medida o un intervalo solo se muestra si figura en una fuente recuperada. Si no está, el chat dice que no lo encontró.
-- Un dato ficticio nunca se atribuye a una moto real.
-- Los manuales con copyright quedan en una base privada y fuera de GitHub.
-- El modelo nunca recibe credenciales.
-- El chat solo responde sobre motos. Ante cualquier otro tema muestra una respuesta fija.
-## Cómo sabemos que funciona
-Metas iniciales. Se ajustan después de la primera medición.
-| Qué medimos | Meta |
+| Find rivals | I want a Himalayan 450. What does it compete with? | Comparator |
+| Choose a motorcycle | I'm 1.70 m tall and ride on road and gravel. Which one suits me? | Comparator and Advisor |
+| Do maintenance | How often do I change the oil? | Workshop |
+| Combined question | Which of these two is easier to maintain? | Comparator and Workshop |
+| Missing detail | What torque does the axle take? (without naming the motorcycle) | The chat asks for model and year |
+
+## Scope of the first version
+
+- A chat in English with streamed answers, history and sources.
+- Three agents: Comparator, Advisor and Workshop, chosen by hand or automatically.
+- MCP servers and agents added through configuration, without touching the code.
+- Five motorcycles: Himalayan 450, KTM 390 Adventure, CFMOTO 450MT, BMW G 310 GS and Triumph Scrambler 400 X.
+- Real spec sheets, with a source and a date for every figure.
+- Comparison of 2 to 4 motorcycles inside the chat, with a radar chart, bars and a table.
+- Manuals for fictional motorcycles, labeled as such, to test the RAG and be able to publish them.
+- A single local user.
+
+## Out of scope for now
+
+- Authentication. It is the second stage: Google sign-in, user approval, an API key in a tool and OAuth in the MCP server.
+- A full catalog of every brand. It grows once the process works with five motorcycles.
+- Live prices, purchases or financing. Only a reference price is used, with its date.
+- Mechanical diagnosis from photos or sounds.
+
+## Non-negotiable rules
+
+- A torque, a measurement or an interval is shown only if it appears in a retrieved source. If it does not, the chat says it could not find it.
+- A fictional figure is never attributed to a real motorcycle.
+- Copyrighted manuals stay in a private database and out of GitHub.
+- The model never receives credentials.
+- The chat only answers about motorcycles. Any other topic gets a fixed reply.
+
+## How we know it works
+
+Initial goals. They are adjusted after the first measurement.
+
+| What we measure | Goal |
 |---|---|
-| Elige bien a los agentes | 90 % o más |
-| Encuentra el fragmento correcto entre los recuperados | 85 % o más |
-| Valores técnicos sin respaldo en una fuente | 0 en el set de evaluación |
-| Admite que no sabe cuando falta el dato | 95 % o más |
-| Respuestas fuera de tema | 0 en el set de evaluación |
-| Preguntas de motos rechazadas por error | 5 % o menos |
-| Primera señal visible en el chat | Menos de 2 segundos |
-## Orden de trabajo
-1. Validar este documento y armar el plan.
-2. Base del proyecto y chat funcionando, con backend y front.
-3. Registry de tools y MCP, con el Comparador y el Asesor.
-4. Router, su detalle en pantalla y sus evaluaciones.
-5. RAG y agente Taller, con citas verificadas.
-6. Evaluaciones completas, fallback y un segundo router con un modelo de decisión.
-7. Segunda etapa: autenticación. Después, deploy.
-Cada paso se prueba y se valida antes de empezar el siguiente. El detalle de cada PR está en Entregas.
+| Picks the right agents | 90% or more |
+| Finds the right passage among those retrieved | 85% or more |
+| Technical values not backed by a source | 0 in the evaluation set |
+| Admits it does not know when a figure is missing | 95% or more |
+| Off-topic answers | 0 in the evaluation set |
+| Motorcycle questions rejected by mistake | 5% or less |
+| First visible sign of progress in the chat | Under 2 seconds |
+
+## Order of work
+
+1. Validate this document and write the plan.
+2. Project base and a working chat, with backend and front end.
+3. Registry of tools and MCP, with the Comparator and the Advisor.
+4. Router, its details on screen and its evaluations.
+5. RAG and the Workshop agent, with verified citations.
+6. Full evaluations, fallback and a second router based on a decision model.
+7. Second stage: authentication. Then, deployment.
+
+Each step is tested and validated before the next one starts. Every PR is described in [Deliveries](10-deliveries.md).

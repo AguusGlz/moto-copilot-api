@@ -7,7 +7,7 @@ from sqlalchemy.pool import NullPool
 
 from moto_copilot.config import Settings
 
-# Alembic solo ve las tablas de los modelos importados.
+# Alembic only sees the tables of imported models.
 from moto_copilot.domains.chat import models as _chat_models  # noqa: F401
 from moto_copilot.shared.db.base import Base
 
@@ -15,7 +15,7 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    # Los tests pasan su propia base; en el resto de los casos sale del entorno.
+    # Tests pass their own database; otherwise it comes from the environment.
     url: str | None = context.config.attributes.get("database_url")
     return url or Settings().database_url
 

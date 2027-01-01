@@ -1,6 +1,6 @@
-"""Escribe `openapi.json`, del que el front genera sus tipos.
+"""Writes `openapi.json`, from which the front end generates its types.
 
-Con `--check` no escribe: falla si el archivo quedó desactualizado.
+With `--check` it writes nothing: it fails if the file is out of date.
 """
 
 import json
@@ -14,7 +14,7 @@ TARGET = Path(__file__).parents[1] / "openapi.json"
 
 
 def main() -> int:
-    # Solo se lee la definición de las rutas: nada se conecta a esta base.
+    # Only the route definitions are read: nothing connects to this database.
     settings = Settings(
         _env_file=None,
         database_url="postgresql+asyncpg://localhost/none",
@@ -26,7 +26,7 @@ def main() -> int:
         return 0
     if TARGET.exists() and TARGET.read_text(encoding="utf-8") == schema:
         return 0
-    print("openapi.json está desactualizado: uv run python scripts/export_openapi.py")
+    print("openapi.json is out of date: uv run python scripts/export_openapi.py")
     return 1
 
 

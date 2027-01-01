@@ -6,11 +6,11 @@ from starlette.types import Receive, Scope, Send
 
 
 class EventStreamResponse(StreamingResponse):
-    """Server-Sent Events que cierra el generador pase lo que pase.
+    """Server-Sent Events that close the generator no matter what.
 
-    Starlette deja de leerlo si el cliente se va, pero no lo cierra: el generador
-    no se enteraría de que tiene que guardar lo que hizo. Recibe el primer evento
-    aparte porque cerrar un generador que nunca empezó no ejecuta nada.
+    Starlette stops reading it if the client leaves, but does not close it: the
+    generator would never know it has to save its work. The first event comes
+    separately because closing a generator that never started runs nothing.
     """
 
     media_type = "text/event-stream"
@@ -21,7 +21,7 @@ class EventStreamResponse(StreamingResponse):
             async for event in rest:
                 yield event
 
-        # `X-Accel-Buffering` pide a los proxies que no junten los eventos.
+        # `X-Accel-Buffering` asks proxies not to bunch up the events.
         super().__init__(body(), headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
         self._rest = rest
 

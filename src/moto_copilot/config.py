@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     database_url: str
     llm_provider: Literal["claude", "fake"] = "fake"
-    # `SecretStr` evita que la clave aparezca en registros o errores.
+    # `SecretStr` keeps the key out of logs and errors.
     anthropic_api_key: SecretStr | None = None
     chat_model: str = "claude-opus-5-6"
     chat_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
@@ -19,9 +19,9 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def use_asyncpg(cls, value: str) -> str:
-        """Adapta la URL que entregan los proveedores, pensada para libpq.
+        """Adapts the URL that hosting providers give, which is meant for libpq.
 
-        asyncpg usa otro nombre para `sslmode` y no conoce `channel_binding`.
+        asyncpg has another name for `sslmode` and does not know `channel_binding`.
         """
         if not value.startswith(("postgres://", "postgresql://")):
             return value

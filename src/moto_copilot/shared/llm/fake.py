@@ -12,14 +12,14 @@ from moto_copilot.shared.llm.port import (
 DEMO_CHUNKS = [
     f"{word} "
     for word in (
-        "Esta es una respuesta simulada, sin costo. Para hablar con el asistente real "
-        "hay que configurar LLM_PROVIDER=claude."
+        "This is a simulated answer, at no cost. To talk to the real assistant, "
+        "set LLM_PROVIDER=claude."
     ).split()
 ]
 
 
 class FakeLLM:
-    """Responde siempre lo mismo. Sirve para los tests y para desarrollar sin costo."""
+    """Always answers the same. Used in tests and for developing at no cost."""
 
     model = "fake"
 
@@ -46,7 +46,7 @@ class FakeLLM:
 
 
 class FakeClassifier:
-    """Clasifica con una función, sin llamar a ningún modelo."""
+    """Classifies with a function, without calling any model."""
 
     model = "fake"
 

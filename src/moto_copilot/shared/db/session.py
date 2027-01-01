@@ -28,9 +28,9 @@ def create_engine(database_url: str) -> AsyncEngine:
 async def open_session(
     sessionmaker: async_sessionmaker[AsyncSession],
 ) -> AsyncIterator[AsyncSession]:
-    """Abre una sesión dentro de una transacción: hace commit al salir sin errores."""
+    """Opens a session inside a transaction: commits on exit if there are no errors."""
     async with sessionmaker() as session:
-        # Conectar acá distingue "la base no responde" de un error de consulta.
+        # Connecting here tells "the database is down" apart from a query error.
         try:
             await session.connection()
         except (OSError, SQLAlchemyError, asyncpg.PostgresError, asyncpg.InterfaceError) as exc:

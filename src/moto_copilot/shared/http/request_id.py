@@ -6,9 +6,9 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
 class RequestIdMiddleware:
-    """Asigna un identificador a cada pedido y lo devuelve en `X-Request-ID`.
+    """Assigns an identifier to each request and returns it in `X-Request-ID`.
 
-    Es ASGI puro para no interferir con las respuestas progresivas.
+    It is pure ASGI so as not to interfere with streamed answers.
     """
 
     def __init__(self, app: ASGIApp) -> None:

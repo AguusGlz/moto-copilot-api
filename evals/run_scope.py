@@ -1,4 +1,4 @@
-"""Mide el control de tema con el modelo real. Tiene costo: son 75 consultas.
+"""Measures the topic check with the real model. It costs money: 75 queries.
 
 uv run python -m evals.run_scope
 """
@@ -40,7 +40,7 @@ class Result:
 
     @property
     def accepted(self) -> bool:
-        """Si el mensaje llegaría al modelo que responde. Una falla no lo deja pasar."""
+        """Whether the message would reach the answering model. A failure blocks it."""
         return self.scope != "error" and self.scope not in FIXED_REPLIES
 
 
@@ -87,7 +87,7 @@ async def evaluate(guard: ScopeGuard, cases: Sequence[dict[str, Any]]) -> list[R
 async def main() -> int:
     settings = Settings()
     if settings.llm_provider != "claude":
-        print("Hace falta LLM_PROVIDER=claude y ANTHROPIC_API_KEY. Tiene costo.")
+        print("LLM_PROVIDER=claude and ANTHROPIC_API_KEY are required. It costs money.")
         return 2
     guard = create_scope_guard(settings)
     results = await evaluate(guard, [case for name in SETS for case in load(name)])

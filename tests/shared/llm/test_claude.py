@@ -1,4 +1,4 @@
-"""El adaptador con el SDK real y las respuestas HTTP simuladas."""
+"""The adapter with the real SDK and simulated HTTP responses."""
 
 import json
 from collections.abc import AsyncIterator, Callable
@@ -72,7 +72,7 @@ async def ask(handler: Handler) -> list[TextDelta | Completed]:
     http_client = DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handler))
     async with AsyncAnthropic(api_key="test", max_retries=0, http_client=http_client) as client:
         llm = ClaudeLLM(client, model="claude-opus-5-6", effort="medium")
-        return [e async for e in llm.stream(system="Reglas", turns=[ChatTurn("user", "Hola")])]
+        return [e async for e in llm.stream(system="Rules", turns=[ChatTurn("user", "Hello")])]
 
 
 async def test_yields_text_in_order_and_then_usage() -> None:
@@ -85,14 +85,14 @@ async def test_request_sets_effort_and_no_temperature() -> None:
 
     def handler(request: httpx2.Request) -> httpx2.Response:
         bodies.append(json.loads(request.content))
-        return streamed(START + text("Hola") + end("end_turn"))
+        return streamed(START + text("Hello") + end("end_turn"))
 
     await ask(handler)
     body = bodies[0]
     assert body["output_config"] == {"effort": "medium"}
     assert "temperature" not in body
-    assert body["system"] == "Reglas"
-    assert body["messages"] == [{"role": "user", "content": "Hola"}]
+    assert body["system"] == "Rules"
+    assert body["messages"] == [{"role": "user", "content": "Hello"}]
 
 
 async def test_refusal() -> None:
@@ -151,7 +151,7 @@ async def classify(handler: Handler) -> Classified:
     http_client = DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handler))
     async with AsyncAnthropic(api_key="test", max_retries=0, http_client=http_client) as client:
         classifier = ClaudeClassifier(client, model="claude-haiku-5-5")
-        return await classifier.classify(system="Reglas", content="Hola", labels=["si", "no"])
+        return await classifier.classify(system="Rules", content="Hello", labels=["yes", "no"])
 
 
 async def test_classifies_with_a_structured_answer() -> None:
@@ -159,12 +159,12 @@ async def test_classifies_with_a_structured_answer() -> None:
 
     def handler(request: httpx2.Request) -> httpx2.Response:
         bodies.append(json.loads(request.content))
-        return reply('{"label": "si"}')
+        return reply('{"label": "yes"}')
 
-    assert await classify(handler) == Classified("si", Completed("claude-haiku-5-5", 12, 7))
+    assert await classify(handler) == Classified("yes", Completed("claude-haiku-5-5", 12, 7))
     schema = bodies[0]["output_config"]["format"]["schema"]
-    assert schema["properties"]["label"]["enum"] == ["si", "no"]
-    assert bodies[0]["messages"] == [{"role": "user", "content": "Hola"}]
+    assert schema["properties"]["label"]["enum"] == ["yes", "no"]
+    assert bodies[0]["messages"] == [{"role": "user", "content": "Hello"}]
     assert "temperature" not in bodies[0]
 
 
@@ -172,10 +172,10 @@ async def test_classifies_with_a_structured_answer() -> None:
     ("text", "stop_reason"),
     [
         ("", "end_turn"),
-        ('{"label": "otra"}', "end_turn"),
+        ('{"label": "other"}', "end_turn"),
         ("[]", "end_turn"),
-        ('{"label": "si"}', "schema_enforcement_failed"),
-        ('{"label": "s', "max_tokens"),
+        ('{"label": "yes"}', "schema_enforcement_failed"),
+        ('{"label": "y', "max_tokens"),
     ],
 )
 async def test_invalid_classification_is_unavailable(text: str, stop_reason: str) -> None:

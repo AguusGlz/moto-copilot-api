@@ -1,4 +1,4 @@
-"""Lo que el resto de la aplicación conoce de un modelo de lenguaje."""
+"""What the rest of the application knows about a language model."""
 
 from collections.abc import AsyncGenerator, Sequence
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ class TextDelta:
 
 @dataclass(frozen=True)
 class Completed:
-    """Cierra una respuesta completa. Si no llega, la respuesta quedó cortada."""
+    """Closes a complete answer. If it does not arrive, the answer was cut."""
 
     model: str
     input_tokens: int
@@ -31,7 +31,7 @@ class LLM(Protocol):
     @property
     def model(self) -> str: ...
 
-    # Es un generador, y no solo un iterador, para poder cortarlo con `aclose()`.
+    # It is a generator, not just an iterator, so `aclose()` can stop it.
     def stream(
         self, *, system: str, turns: Sequence[ChatTurn]
     ) -> AsyncGenerator[TextDelta | Completed]: ...
@@ -48,15 +48,15 @@ class Classifier(Protocol):
     def model(self) -> str: ...
 
     async def classify(self, *, system: str, content: str, labels: Sequence[str]) -> Classified:
-        """Elige una de las etiquetas. Quien lo usa igual debe comprobar cuál llegó."""
+        """Picks one of the labels. The caller must still check which one arrived."""
         ...
 
 
 class LLMUnavailable(AppError):
     def __init__(self) -> None:
-        super().__init__("LLM_UNAVAILABLE", "El asistente no está disponible", 503)
+        super().__init__("LLM_UNAVAILABLE", "The assistant is not available", 503)
 
 
 class LLMRefused(AppError):
     def __init__(self) -> None:
-        super().__init__("LLM_REFUSED", "El asistente no puede responder ese mensaje", 422)
+        super().__init__("LLM_REFUSED", "The assistant cannot answer that message", 422)
